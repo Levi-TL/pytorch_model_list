@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from .configuration_glm4v import Glm4vConfig, Glm4vTextConfig, Glm4vVisionConfig
+from .utils import RopeParameters
 from .modular_glm4v import (
     Glm4vForConditionalGeneration,
     Glm4vModel,
@@ -37,4 +38,5 @@ __all__ = [
     "Glm4vTextModel",
     "Glm4vVisionModel",
     "ModelOutput",
+    "RopeParameters",
 ]

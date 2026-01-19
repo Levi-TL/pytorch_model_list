@@ -51,6 +51,18 @@ class RopeParameters:
     def __init__(self, **kwargs):
         for key, value in kwargs.items():
             setattr(self, key, value)
+    
+    def __getitem__(self, key):
+        return getattr(self, key)
+    
+    def __setitem__(self, key, value):
+        setattr(self, key, value)
+    
+    def get(self, key, default=None):
+        return getattr(self, key, default)
+    
+    def to_dict(self):
+        return self.__dict__.copy()
 
 
 class ModelOutput:

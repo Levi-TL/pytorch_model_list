@@ -19,9 +19,10 @@ from typing import Optional, Union, List, Dict, Any, Tuple
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import logging
 
 
-logger = torch.utils.logging.get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 def rotate_half(x):
@@ -342,11 +343,12 @@ class Qwen3MoePreTrainedModel(PreTrainedModel):
     def _init_weights(self, module):
         """Initialize weights."""
         PreTrainedModel._init_weights(module)
+        initializer_range = getattr(self.config, 'initializer_range', 0.02)
         if isinstance(module, Qwen3MoeExperts):
-            torch.nn.init.normal_(module.gate_up_proj, mean=0.0, std=self.config.initializer_range)
-            torch.nn.init.normal_(module.down_proj, mean=0.0, std=self.config.initializer_range)
+            torch.nn.init.normal_(module.gate_up_proj, mean=0.0, std=initializer_range)
+            torch.nn.init.normal_(module.down_proj, mean=0.0, std=initializer_range)
         elif isinstance(module, Qwen3MoeTopKRouter):
-            torch.nn.init.normal_(module.weight, mean=0.0, std=self.config.initializer_range)
+            torch.nn.init.normal_(module.weight, mean=0.0, std=initializer_range)
 
 
 class Qwen3MoeRotaryEmbedding(nn.Module):
