@@ -14,9 +14,10 @@
 
 import os
 import json
-import mindspore as ms
-import numpy as np
+import mindspore
 from typing import Optional, Union, Dict, Any, List
+from mindspore import Tensor
+import mindspore.mint as mint
 
 
 class PreTrainedConfig:
@@ -108,7 +109,7 @@ class FlashAttentionKwargs:
     pass
 
 
-class GradientCheckpointingLayer(ms.nn.Cell):
+class GradientCheckpointingLayer:
     def __init__(self):
         super().__init__()
 
@@ -123,16 +124,16 @@ class TransformersKwargs:
 
 # Activation functions
 def gelu(x):
-    return 0.5 * x * (1.0 + ms.mint.tanh(np.sqrt(2.0 / np.pi) * (x + 0.044715 * ms.mint.pow(x, 3.0))))
+    return 0.5 * x * (1.0 + mint.tanh(mint.sqrt(mindspore.tensor(2.0 / mindspore.pi)) * (x + 0.044715 * mint.pow(x, 3.0))))
 
 def silu(x):
-    return x * ms.mint.sigmoid(x)
+    return x * mint.sigmoid(x)
 
 def relu(x):
-    return ms.nn.functional.relu(x)
+    return mint.relu(x)
 
 def selu(x):
-    return ms.nn.functional.selu(x)
+    return mint.selu(x)
 
 ACT2FN = {
     "gelu": gelu,
@@ -145,11 +146,11 @@ ACT2FN = {
 
 # Attention functions
 def eager_attention_forward(
-    module: ms.nn.Cell,
-    query: ms.Tensor,
-    key: ms.Tensor,
-    value: ms.Tensor,
-    attention_mask: Optional[ms.Tensor] = None,
+    module,
+    query: Tensor,
+    key: Tensor,
+    value: Tensor,
+    attention_mask: Optional[Tensor] = None,
     scaling: float = 1.0,
     dropout: float = 0.0,
     **kwargs,
@@ -164,18 +165,18 @@ def eager_attention_forward(
     query = query * scaling
 
     # Compute attention scores
-    attn_weights = ms.mint.matmul(query, key.transpose(-2, -1))
+    attn_weights = mint.matmul(query, key.swapaxes(-2, -1))
 
     # Apply attention mask if provided
     if attention_mask is not None:
         attn_weights = attn_weights + attention_mask
 
     # Softmax and dropout
-    attn_weights = ms.nn.functional.softmax(attn_weights, axis=-1, dtype=ms.float32).astype(query.dtype)
-    attn_weights = ms.nn.functional.dropout(attn_weights, p=dropout, training=module.training)
+    attn_weights = mint.softmax(attn_weights, axis=-1, dtype=mindspore.float32).astype(query.dtype)
+    attn_weights = mint.dropout(attn_weights, p=dropout, training=module.training)
 
     # Compute attention output
-    attn_output = ms.mint.matmul(attn_weights, value)
+    attn_output = mint.matmul(attn_weights, value)
 
     return attn_output, attn_weights
 
@@ -190,7 +191,7 @@ def check_model_inputs(*args, **kwargs):
     pass
 
 def maybe_autocast(device_type="cpu", enabled=True):
-    return ms.amp.autocast(enabled=enabled) if device_type == "cuda" else ms.no_grad()
+    return mindspore.amp.autocast(enabled=enabled) if device_type == "ascend" else mint.no_grad()
 
 def can_return_tuple():
     return True
@@ -219,7 +220,7 @@ def create_causal_mask(**kwargs):
         return None
 
     # Create causal mask
-    causal_mask = ms.mint.triu(ms.mint.full((seq_len, seq_len), -float("inf")), diagonal=1)
+    causal_mask = mint.triu(mint.full((seq_len, seq_len), mindspore.tensor(-float("inf"))), diagonal=1)
     causal_mask = causal_mask.unsqueeze(0).unsqueeze(0)
 
     return causal_mask
@@ -239,7 +240,7 @@ def compute_default_rope_parameters(config, device=None, seq_len=None):
 
     # Compute the inverse frequencies
     inv_freq = 1.0 / (
-        base ** (ms.mint.arange(0, dim, 2, dtype=ms.int64).to(device=device, dtype=ms.float) / dim)
+        base ** (mint.arange(0, dim, 2, dtype=mindspore.int64).to(device=device, dtype=mindspore.float32) / dim)
     )
     return inv_freq, attention_factor
 
@@ -258,4 +259,4 @@ def rotate_half(x):
     """
     x1 = x[..., : x.shape[-1] // 2]
     x2 = x[..., x.shape[-1] // 2 :]
-    return ms.mint.cat((-x2, x1), axis=-1)
+    return mint.cat((-x2, x1), axis=-1)

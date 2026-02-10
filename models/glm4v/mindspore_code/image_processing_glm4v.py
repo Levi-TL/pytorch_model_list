@@ -11,6 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
 """Image processor class for GLM-4.1V."""
 
 import math
@@ -18,7 +19,8 @@ import numpy as np
 from PIL import Image
 from typing import Optional, Union, List
 
-# Constants
+import mindspore
+
 OPENAI_CLIP_MEAN = [0.48145466, 0.4578275, 0.40821073]
 OPENAI_CLIP_STD = [0.26862954, 0.26130258, 0.27577711]
 
@@ -178,7 +180,6 @@ class Glm4vImageProcessor:
             do_convert_rgb (`bool`, *optional*, defaults to `self.do_convert_rgb`):
                 Whether to convert the image to RGB.
         """
-        # Set default values
         do_resize = do_resize if do_resize is not None else self.do_resize
         size = size if size is not None else self.size
         resample = resample if resample is not None else self.resample
@@ -192,22 +193,18 @@ class Glm4vImageProcessor:
         merge_size = merge_size if merge_size is not None else self.merge_size
         do_convert_rgb = do_convert_rgb if do_convert_rgb is not None else self.do_convert_rgb
 
-        # Ensure images is a list
         if not isinstance(images, list):
             images = [images]
 
-        # Convert to RGB if needed
         if do_convert_rgb:
             images = [image.convert("RGB") for image in images]
 
-        # Convert to numpy arrays
         images = [np.array(image) for image in images]
 
-        # Get image size
         height, width, _ = images[0].shape
         resized_height, resized_width = height, width
         processed_images = []
-        
+
         for image in images:
             if do_resize:
                 resized_height, resized_width = smart_resize(
@@ -227,7 +224,6 @@ class Glm4vImageProcessor:
             if do_normalize:
                 image = (image - np.array(image_mean)) / np.array(image_std)
 
-            # Convert to channel-first format
             image = image.transpose(2, 0, 1)
             processed_images.append(image)
 
@@ -306,7 +302,6 @@ class Glm4vImageProcessor:
         Returns:
             `Dict`: A dictionary containing the preprocessed images and vision grid information.
         """
-        # Set default values
         size = size if size is not None else self.size
         if size is not None and ("shortest_edge" not in size or "longest_edge" not in size):
             raise ValueError("size must contain 'shortest_edge' and 'longest_edge' keys.")
@@ -323,11 +318,9 @@ class Glm4vImageProcessor:
         merge_size = merge_size if merge_size is not None else self.merge_size
         do_convert_rgb = do_convert_rgb if do_convert_rgb is not None else self.do_convert_rgb
 
-        # Ensure images is a list
         if not isinstance(images, list):
             images = [images]
 
-        # Preprocess each image
         pixel_values, vision_grid_thws = [], []
         for image in images:
             patches, image_grid_thw = self._preprocess(
@@ -347,10 +340,10 @@ class Glm4vImageProcessor:
             )
             pixel_values.extend(patches)
             vision_grid_thws.append(image_grid_thw)
-        
+
         pixel_values = np.array(pixel_values)
         vision_grid_thws = np.array(vision_grid_thws)
-        
+
         return {"pixel_values": pixel_values, "image_grid_thw": vision_grid_thws}
 
     def get_number_of_image_patches(self, height: int, width: int, images_kwargs=None):

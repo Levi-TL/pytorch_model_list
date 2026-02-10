@@ -32,6 +32,7 @@ PyTorch 和 MindSpore 都采用面向对象的神经网络模块设计，但基�
 
 ```python
 # PyTorch
+import torch
 import torch.nn as nn
 
 class MyModel(nn.Module):
@@ -48,14 +49,15 @@ class MyModel(nn.Module):
         return x
 
 # MindSpore
-import mindspore.nn as ms_nn
+import mindspore
+import mindspore.nn as nn
 
-class MyModel(ms_nn.Cell):
+class MyModel(nn.Cell):
     def __init__(self):
         super().__init__()
-        self.layers = ms_nn.CellList([
-            ms_nn.Dense(128, 256),
-            ms_nn.Dense(256, 512)
+        self.layers = nn.CellList([
+            nn.Linear(128, 256),
+            nn.Linear(256, 512)
         ])
     
     def construct(self, x):
@@ -69,32 +71,39 @@ class MyModel(ms_nn.Cell):
 ## 2. 神经网络层映射
 
 ### 规则描述
-常见的神经网络层在两个框架中功能相同，但命名和参数略有差异。
+常见的神经网络层在两个框架中功能相同，但命名略有差异。MindSpore 提供了 `mint.nn` 模块来对应 PyTorch 的 `torch.nn` 模块。
 
 ### 映射案例
 
 | PyTorch | MindSpore | 说明 |
 |---------|-----------|------|
-| `nn.Linear(in_features, out_features, bias=True)` | `nn.Dense(in_channels, out_channels, has_bias=True)` | 全连接层 |
-| `nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding)` | `nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding)` | 2D卷积层 |
-| `nn.Conv3d(in_channels, out_channels, kernel_size, stride, padding)` | `nn.Conv3d(in_channels, out_channels, kernel_size, stride, padding)` | 3D卷积层 |
-| `nn.LayerNorm(normalized_shape, eps, elementwise_affine)` | `nn.LayerNorm(normalized_shape, eps, elementwise_affine)` | 层归一化 |
-| `nn.Embedding(num_embeddings, embedding_dim)` | `nn.Embedding(vocab_size, embedding_dim)` | 嵌入层 |
+| `torch.nn.Linear(in_features, out_features, bias=True)` | `mint.nn.Linear(in_features, out_features, bias=True)` | 全连接层 |
+| `torch.nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding)` | `mint.nn.Conv2d(in_channels, out_channels, kernel_size, stride, padding)` | 2D卷积层 |
+| `torch.nn.Conv3d(in_channels, out_channels, kernel_size, stride, padding)` | `mint.nn.Conv3d(in_channels, out_channels, kernel_size, stride, padding)` | 3D卷积层 |
+| `torch.nn.LayerNorm(normalized_shape, eps, elementwise_affine)` | `mint.nn.LayerNorm(normalized_shape, eps, elementwise_affine)` | 层归一化 |
+| `torch.nn.Embedding(num_embeddings, embedding_dim)` | `mint.nn.Embedding(num_embeddings, embedding_dim)` | 嵌入层 |
 
 ### 代码示例
 
 ```python
 # PyTorch
+import torch
+import torch.nn as nn
+
 self.query = nn.Linear(hidden_size, num_heads * head_dim, bias=True)
 self.key = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=True)
 self.value = nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=True)
 self.output = nn.Linear(num_heads * head_dim, hidden_size, bias=False)
 
 # MindSpore
-self.query = nn.Dense(hidden_size, num_heads * head_dim, has_bias=True)
-self.key = nn.Dense(hidden_size, num_key_value_heads * head_dim, has_bias=True)
-self.value = nn.Dense(hidden_size, num_key_value_heads * head_dim, has_bias=True)
-self.output = nn.Dense(num_heads * head_dim, hidden_size, has_bias=False)
+import mindspore
+import mindspore.mint as mint
+import mindspore.nn as nn
+
+self.query = mint.nn.Linear(hidden_size, num_heads * head_dim, bias=True)
+self.key = mint.nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=True)
+self.value = mint.nn.Linear(hidden_size, num_key_value_heads * head_dim, bias=True)
+self.output = mint.nn.Linear(num_heads * head_dim, hidden_size, bias=False)
 ```
 
 ---
@@ -128,6 +137,8 @@ self.output = nn.Dense(num_heads * head_dim, hidden_size, has_bias=False)
 
 ```python
 # PyTorch
+import torch
+
 def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim=1):
     mrope_section = mrope_section * 2
     cos = torch.cat([m[i % 3] for i, m in enumerate(torch.split(cos, mrope_section, dim=-1))], dim=-1).unsqueeze(unsqueeze_dim)
@@ -141,6 +152,9 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim
     return q_embed, k_embed
 
 # MindSpore
+import mindspore
+import mindspore.mint as mint
+
 def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim=1):
     mrope_section = mrope_section * 2
     cos = mint.cat([m[i % 3] for i, m in enumerate(mint.split(cos, mrope_section, axis=-1))], axis=-1).unsqueeze(unsqueeze_dim)
@@ -159,20 +173,23 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, unsqueeze_dim
 ## 4. 初始化函数映射
 
 ### 规则描述
-权重初始化函数用于神经网络参数的随机初始化。
+权重初始化函数用于神经网络参数的随机初始化。MindSpore 使用 `mindspore.common.initializer` 模块提供初始化函数。
 
 ### 映射案例
 
 | PyTorch | MindSpore | 说明 |
 |---------|-----------|------|
-| `nn.init.normal_(tensor, mean=0.0, std=0.02)` | `init.normal_(tensor, mean=0.0, std=0.02)` | 正态分布初始化 |
-| `nn.init.zeros_(tensor)` | `init.zeros_(tensor)` | 零初始化 |
-| `nn.init.ones_(tensor)` | `init.ones_(tensor)` | 壹初始化 |
+| `torch.nn.init.normal_(tensor, mean=0.0, std=0.02)` | `init.Normal(mean=0.0, sigma=0.02)` | 正态分布初始化 |
+| `torch.nn.init.zeros_(tensor)` | `init.Zeros()` | 零初始化 |
+| `torch.nn.init.ones_(tensor)` | `init.Ones()` | 壹初始化 |
 
 ### 代码示例
 
 ```python
 # PyTorch
+import torch
+import torch.nn as nn
+
 def post_init(self):
     for name, module in self.named_modules():
         if isinstance(module, nn.Linear):
@@ -185,16 +202,23 @@ def post_init(self):
                 nn.init.zeros_(module.bias)
 
 # MindSpore
+import mindspore
+from mindspore import Tensor, nn
+from mindspore.common import initializer as init
+
 def post_init(self):
     for name, module in self.cells_and_names():
-        if isinstance(module, nn.Dense):
-            init.normal_(module.weight, mean=0.0, std=0.02)
+        if isinstance(module, nn.Linear):
+            if isinstance(module.weight, Tensor):
+                module.weight.set_data(init.Normal(mean=0.0, sigma=0.02)(module.weight.shape))
             if module.has_bias:
-                init.zeros_(module.bias)
-        elif isinstance(module, LayerNorm):
-            init.ones_(module.weight)
-            if hasattr(module, "bias") and module.bias is not None:
-                init.zeros_(module.bias)
+                if isinstance(module.bias, Tensor):
+                    module.bias.set_data(init.Zeros()(module.bias.shape))
+        elif isinstance(module, nn.LayerNorm):
+            if isinstance(module.gamma, Tensor):
+                module.gamma.set_data(init.Ones()(module.gamma.shape))
+            if hasattr(module, "beta") and isinstance(module.beta, Tensor):
+                module.beta.set_data(init.Zeros()(module.beta.shape))
 ```
 
 ---
@@ -202,7 +226,7 @@ def post_init(self):
 ## 5. 激活函数映射
 
 ### 规则描述
-激活函数的映射相对直接，但需要注意函数名称可能不同。
+激活函数的映射相对直接，MindSpore 在 `mindspore.mint` 模块中提供了对应的激活函数。
 
 ### 映射案例
 
@@ -211,38 +235,43 @@ def post_init(self):
 | `torch.relu(input)` | `mint.relu(input)` | ReLU 激活 |
 | `torch.sigmoid(input)` | `mint.sigmoid(input)` | Sigmoid 激活 |
 | `torch.tanh(input)` | `mint.tanh(input)` | Tanh 激活 |
-| `torch.nn.functional.selu(input)` | `mint.selu(input)` | SELU 激活 |
-| 自定义 GELU | `mint.tanh` 组合 | GELU 激活 |
+| `torch.nn.functional.silu(input)` | `mint.nn.functional.silu(input)` | SiLU 激活 |
+| `torch.nn.functional.gelu(input)` | `mint.nn.functional.gelu(input)` | GELU 激活 |
 
 ### 代码示例
 
 ```python
 # PyTorch 激活函数
+import torch
+import torch.nn.functional as F
+
 def gelu(x):
-    return 0.5 * x * (1.0 + torch.tanh(np.sqrt(2.0 / np.pi) * (x + 0.044715 * torch.pow(x, 3.0))))
+    return 0.5 * x * (1.0 + torch.tanh(torch.sqrt(torch.tensor(2.0 / torch.pi)) * (x + 0.044715 * torch.pow(x, 3.0))))
 
 def silu(x):
     return x * torch.sigmoid(x)
 
 ACT2FN = {
     "gelu": gelu,
-    "relu": torch.nn.functional.relu,
+    "relu": F.relu,
     "silu": silu,
-    "selu": torch.nn.functional.selu,
 }
 
 # MindSpore 激活函数
+import mindspore
+import mindspore.mint as mint
+import mindspore.nn.functional as F
+
 def gelu(x):
-    return 0.5 * x * (1.0 + mint.tanh(np.sqrt(2.0 / np.pi) * (x + 0.044715 * mint.pow(x, 3.0))))
+    return 0.5 * x * (1.0 + mint.tanh(mint.sqrt(mindspore.tensor(2.0 / mindspore.pi)) * (x + 0.044715 * mint.pow(x, 3.0))))
 
 def silu(x):
     return x * mint.sigmoid(x)
 
 ACT2FN = {
     "gelu": gelu,
-    "relu": mint.relu,
+    "relu": F.relu,
     "silu": silu,
-    "selu": mint.selu,
 }
 ```
 
@@ -251,42 +280,49 @@ ACT2FN = {
 ## 6. 注意力机制映射
 
 ### 规则描述
-注意力机制是 Transformer 模型的核心，其实现中的 API 映射需要特别注意参数名。
+注意力机制是 Transformer 模型的核心。MindSpore 提供了 `mindspore.mint` 和 `mindspore.nn.functional` 模块来对应 PyTorch 的 `torch.nn.functional`。
 
 ### 映射案例
 
 | PyTorch | MindSpore | 说明 |
 |---------|-----------|------|
-| `torch.nn.functional.softmax(input, dim)` | `ops.softmax(input, axis)` | Softmax 操作 |
-| `torch.nn.functional.dropout(input, p, training)` | `ops.dropout(input, p, training)` | Dropout 操作 |
-| `torch.nn.functional.cross_entropy(input, target)` | `ops.cross_entropy(input, target)` | 交叉熵损失 |
-| `torch.nn.functional.grid_sample(input, grid, mode, align_corners)` | `ops.grid_sample(input, grid, mode, align_corners)` | 网格采样 |
+| `torch.nn.functional.softmax(input, dim)` | `mint.nn.functional.softmax(input, axis)` | Softmax 操作 |
+| `torch.nn.functional.dropout(input, p, training)` | `mint.nn.functional.dropout(input, p, training)` | Dropout 操作 |
+| `torch.nn.functional.cross_entropy(input, target)` | `mint.nn.functional.cross_entropy(input, target)` | 交叉熵损失 |
+| `torch.nn.functional.grid_sample(input, grid, mode, align_corners)` | `mint.nn.functional.grid_sample(input, grid, mode, align_corners)` | 网格采样 |
 
 ### 代码示例
 
 ```python
 # PyTorch 注意力
+import torch
+import torch.nn.functional as F
+
 def eager_attention_forward(module, query, key, value, attention_mask, scaling, dropout):
     attn_weights = torch.matmul(query, key.transpose(-2, -1))
     
     if attention_mask is not None:
         attn_weights = attn_weights + attention_mask
     
-    attn_weights = torch.nn.functional.softmax(attn_weights, dim=-1, dtype=torch.float32)
-    attn_weights = torch.nn.functional.dropout(attn_weights, p=dropout, training=module.training)
+    attn_weights = F.softmax(attn_weights, dim=-1, dtype=torch.float32)
+    attn_weights = F.dropout(attn_weights, p=dropout, training=module.training)
     
     attn_output = torch.matmul(attn_weights, value)
     return attn_output, attn_weights
 
 # MindSpore 注意力
+import mindspore
+import mindspore.mint as mint
+import mindspore.nn.functional as F
+
 def eager_attention_forward(module, query, key, value, attention_mask, scaling, dropout):
     attn_weights = mint.matmul(query, key.transpose(-2, -1))
     
     if attention_mask is not None:
         attn_weights = attn_weights + attention_mask
     
-    attn_weights = mint.softmax(attn_weights, axis=-1, dtype=mindspore.float32)
-    attn_weights = mint.dropout(attn_weights, p=dropout, training=module.training)
+    attn_weights = F.softmax(attn_weights, axis=-1, dtype=mindspore.float32)
+    attn_weights = F.dropout(attn_weights, p=dropout, training=module.training)
     
     attn_output = mint.matmul(attn_weights, value)
     return attn_output, attn_weights
@@ -313,6 +349,8 @@ def eager_attention_forward(module, query, key, value, attention_mask, scaling, 
 
 ```python
 # PyTorch 因果掩码
+import torch
+
 def create_causal_mask(config, input_embeds, attention_mask):
     batch_size, seq_len, _ = input_embeds.shape
     causal_mask = torch.triu(torch.full((seq_len, seq_len), -float("inf")), diagonal=1)
@@ -320,9 +358,12 @@ def create_causal_mask(config, input_embeds, attention_mask):
     return causal_mask
 
 # MindSpore 因果掩码
+import mindspore
+import mindspore.mint as mint
+
 def create_causal_mask(config, input_embeds, attention_mask):
     batch_size, seq_len, _ = input_embeds.shape
-    causal_mask = mint.triu(mint.full((seq_len, seq_len), -float("inf")), diagonal=1)
+    causal_mask = mint.triu(mint.full((seq_len, seq_len), mindspore.tensor(-float("inf"))), diagonal=1)
     causal_mask = causal_mask.unsqueeze(0).unsqueeze(0)
     return causal_mask
 ```

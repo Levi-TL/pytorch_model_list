@@ -15,6 +15,8 @@
 from typing import Any, Dict, List, Optional, Union
 from PIL import Image
 
+import mindspore
+
 from .image_processing_glm4v import Glm4vImageProcessor
 
 
@@ -74,8 +76,8 @@ class Glm4vProcessor:
         if not isinstance(text, list):
             text = [text]
 
-        text = text.copy()  # below lines change text in-place
-        
+        text = text.copy()
+
         image_inputs = {}
         video_inputs = {}
         image_grid_thw = None
@@ -86,7 +88,6 @@ class Glm4vProcessor:
             image_grid_thw = image_inputs["image_grid_thw"]
 
         if videos is not None:
-            # Currently, video processing is not implemented in the simplified processor
             pass
 
         if image_grid_thw is not None:
@@ -100,16 +101,14 @@ class Glm4vProcessor:
                 text[i] = text[i].replace("<|placeholder|>", self.image_token)
 
         if video_grid_thw is not None:
-            # Currently, video processing is not implemented in the simplified processor
             pass
 
         if self.tokenizer is not None:
-            # Tokenize the text
             text_inputs = self.tokenizer(
                 text,
                 padding=False,
                 return_token_type_ids=False,
-                return_tensors=None,  # Changed from "pt" to None since we use numpy
+                return_tensors="ms",
                 **kwargs,
             )
             image_inputs.update(text_inputs)
