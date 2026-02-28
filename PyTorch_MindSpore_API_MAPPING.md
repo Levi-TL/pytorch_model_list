@@ -39,12 +39,16 @@ utils*.py → configuration*.py → modeling*.py → 辅助模块
 
 **核心原则**：自底向上，逐层转换，不可跳步。
 
+**命名约定**：通过**目录名**区分框架，**文件名保持一致**
+- PyTorch 侧：`decoupling_code/utils.py`
+- MindSpore 侧：`mindspore_code/utils.py`（不加 `_ms` 后缀）
+
 | 模块 | 转换要点 | 文件模式 |
 |------|---------|---------|
-| **基础设施** | 保持结构一致，仅替换框架 API，不可删减 | `utils*.py`, `*_utils.py` |
-| **配置** | 改导入路径，配置类保持一致 | `configuration*.py`, `config*.py` |
-| **模型** | 转换所有 torch API，不重复定义 utils 内容 | `modeling*.py`, `model*.py` |
-| **辅助** | 按依赖关系转换 | `tokenization*.py`, `processing*.py` |
+| **基础设施** | 保持结构一致，仅替换框架 API，不可删减 | `utils.py`, `modeling_utils.py` |
+| **配置** | 改导入路径（如需要），配置类保持一致 | `configuration_*.py`, `config_*.py` |
+| **模型** | 转换所有 torch API，不重复定义 utils 内容 | `modeling_*.py`, `model_*.py` |
+| **辅助** | 按依赖关系转换 | `tokenization_*.py`, `processing_*.py` |
 
 ---
 
@@ -78,7 +82,7 @@ utils*.py → configuration*.py → modeling*.py → 辅助模块
 ```
 1. 准备：列出文件清单，识别依赖关系
 2. 转换 utils：grep "^class|^def" 列清单 → 逐项判断框架依赖 → 转换
-3. 转换 configuration：改导入路径（.utils → .utils_ms）
+3. 转换 configuration：检查导入路径（通常无需修改，因为文件名一致）
 4. 转换 modeling：改导入 → 全局替换（nn.Module → nn.Cell, forward → construct）→ 转换 API
 5. 测试：编写 test_*_mindspore_*.py，运行验证
 ```
@@ -91,16 +95,15 @@ utils*.py → configuration*.py → modeling*.py → 辅助模块
 
 ```bash
 # 1. 检查类/函数数量一致性
-grep -c "^class " source/utils.py && grep -c "^class " target/utils_ms.py
-grep -c "^def " source/utils.py && grep -c "^def " target/utils_ms.py
+grep -c "^class " decoupling_code/utils.py && grep -c "^class " mindspore_code/utils.py
+grep -c "^def " decoupling_code/utils.py && grep -c "^def " mindspore_code/utils.py
 
-# 2. 检查导入路径、torch 残留、易错 API
-rg "from \.utils import" target/  # 应为空
-rg "torch\.|nn\.Module|def forward\(" target/  # 应为空
-rg "mint\.(concat|softmax.*axis=|zeros\([^(])" target/  # 应为空
+# 2. 检查 torch 残留、易错 API
+rg "torch\.|nn\.Module|def forward\(" mindspore_code/  # 应为空
+rg "mint\.(concat|softmax.*axis=|zeros\([^(])" mindspore_code/  # 应为空
 
 # 3. 导入测试
-python -c "from target.configuration_ms import Config; from target.modeling_ms import Model"
+python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspore_code.modeling_xxx import XxxModel"
 ```
 
 ---
