@@ -352,9 +352,10 @@ class TestGlm4vImageProcessor:
         
         image = Image.new("RGB", (336, 336), color=(128, 128, 128))
         result = processor.preprocess(image)
-        
+
         pixel_values = result["pixel_values"]
-        assert len(pixel_values.shape) >= 2
+        pv = pixel_values[0] if isinstance(pixel_values, list) else pixel_values
+        assert len(pv.shape) >= 2
 
     def test_merge_size_affects_output(self):
         """Test that merge_size affects output dimensions."""
@@ -372,8 +373,12 @@ class TestGlm4vImageProcessor:
         
         result_small = processor_small.preprocess(image)
         result_large = processor_large.preprocess(image)
-        
-        assert len(result_small["pixel_values"]) > len(result_large["pixel_values"])
+
+        pv_small = result_small["pixel_values"]
+        pv_large = result_large["pixel_values"]
+        n_small = len(pv_small[0]) if isinstance(pv_small, list) else len(pv_small)
+        n_large = len(pv_large[0]) if isinstance(pv_large, list) else len(pv_large)
+        assert n_small > n_large
 
 
 class TestOpenAIClipConstants:

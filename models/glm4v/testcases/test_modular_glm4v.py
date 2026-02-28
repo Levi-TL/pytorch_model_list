@@ -17,6 +17,7 @@
 import pytest
 import torch
 import torch.nn as nn
+#from torch_npu.contrib import transfer_to_npu
 import sys
 import os
 

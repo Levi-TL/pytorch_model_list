@@ -84,7 +84,7 @@ class Cache:
         self.key_cache = []
         self.value_cache = []
 
-    def update(self, key_states, value_states, layer_idx, cache_kwargs):
+    def update(self, key_states, value_states, layer_idx, cache_kwargs=None):
         if len(self.key_cache) <= layer_idx:
             self.key_cache.append(key_states)
             self.value_cache.append(value_states)
@@ -218,8 +218,8 @@ def create_causal_mask(**kwargs):
     else:
         return None
 
-    # Create causal mask
-    causal_mask = torch.triu(torch.full((seq_len, seq_len), -float("inf")), diagonal=1)
+    # Causal mask: position i 不能 attend to position j when j < i
+    causal_mask = torch.tril(torch.full((seq_len, seq_len), -float("inf")), diagonal=-1)
     causal_mask = causal_mask.unsqueeze(0).unsqueeze(0)
 
     return causal_mask

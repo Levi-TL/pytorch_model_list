@@ -41,10 +41,42 @@ def pytest_collection_modifyitems(config, items):
                 item.add_marker(pytest.mark.unit)
 
 
+def _get_torch_device() -> torch.device:
+    """
+    Return the device used in tests.
+
+    Priority:
+    1. If TEST_DEVICE env var is set to 'npu' / 'cuda' / 'cpu', try that first.
+    2. Otherwise, prefer NPU (if torch.npu is available) > CUDA > CPU.
+    """
+    import os
+
+    requested = os.getenv("TEST_DEVICE", "").lower()
+
+    # Explicitly requested device via env
+    if requested == "npu":
+        if hasattr(torch, "npu") and torch.npu.is_available():
+            return torch.device("npu")
+        raise RuntimeError("TEST_DEVICE=npu but torch.npu is not available.")
+    if requested == "cuda":
+        if torch.cuda.is_available():
+            return torch.device("cuda")
+        raise RuntimeError("TEST_DEVICE=cuda but CUDA is not available.")
+    if requested == "cpu":
+        return torch.device("cpu")
+
+    # Auto-detect: NPU > CUDA > CPU
+    if hasattr(torch, "npu") and torch.npu.is_available():
+        return torch.device("npu")
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    return torch.device("cpu")
+
+
 @pytest.fixture(scope="session")
 def torch_device():
-    """Provide a torch device for testing."""
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    """Provide a torch device for testing (CPU / CUDA / NPU)."""
+    return _get_torch_device()
 
 
 @pytest.fixture(scope="session")

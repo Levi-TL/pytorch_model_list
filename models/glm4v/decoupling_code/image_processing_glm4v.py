@@ -34,12 +34,12 @@ def smart_resize(
 ):
     if num_frames < temporal_factor:
         raise ValueError(f"t:{num_frames} must be larger than temporal_factor:{temporal_factor}")
-    if height < factor or width < factor:
-        raise ValueError(f"height:{height} or width:{width} must be larger than factor:{factor}")
-    elif max(height, width) / min(height, width) > 200:
+    if max(height, width) / min(height, width) >= 200:
         raise ValueError(
             f"absolute aspect ratio must be smaller than 200, got {max(height, width) / min(height, width)}"
         )
+    if height < factor or width < factor:
+        raise ValueError(f"height:{height} or width:{width} must be larger than factor:{factor}")
     h_bar = round(height / factor) * factor
     w_bar = round(width / factor) * factor
     t_bar = round(num_frames / temporal_factor) * temporal_factor
@@ -130,6 +130,10 @@ class Glm4vImageProcessor:
         self.temporal_patch_size = temporal_patch_size
         self.merge_size = merge_size
         self.do_convert_rgb = do_convert_rgb
+
+    def __call__(self, images=None, **kwargs):
+        """Allow processor to call image_processor(images=...) for compatibility."""
+        return self.preprocess(images=images, **kwargs)
 
     def _preprocess(
         self,
@@ -233,6 +237,9 @@ class Glm4vImageProcessor:
 
         patches = np.array(processed_images)
         channel = patches.shape[1]
+        num_frames = patches.shape[0]
+        if num_frames < temporal_patch_size:
+            patches = np.repeat(patches, temporal_patch_size, axis=0)
         grid_t = patches.shape[0] // temporal_patch_size
         grid_h, grid_w = resized_height // patch_size, resized_width // patch_size
         patches = patches.reshape(
@@ -247,11 +254,18 @@ class Glm4vImageProcessor:
             patch_size,
         )
         patches = patches.transpose(0, 3, 6, 4, 7, 2, 1, 5, 8)
-        flatten_patches = patches.reshape(
-            grid_t * grid_h * grid_w, channel * temporal_patch_size * patch_size * patch_size
+        # 按 merge_size 合并：输出 grid_t * (grid_h//merge_size) * (grid_w//merge_size) 个 patch
+        n_merge = merge_size * merge_size
+        patch_dim = channel * temporal_patch_size * patch_size * patch_size
+        patches = patches.reshape(
+            grid_t, grid_h // merge_size, grid_w // merge_size, n_merge, patch_dim
         )
+        flatten_patches = patches.mean(axis=3)
+        flatten_patches = flatten_patches.reshape(-1, patch_dim)
+        grid_h_out = grid_h // merge_size
+        grid_w_out = grid_w // merge_size
 
-        return flatten_patches, (grid_t, grid_h, grid_w)
+        return flatten_patches, (grid_t, grid_h_out, grid_w_out)
 
     def preprocess(
         self,
@@ -327,7 +341,7 @@ class Glm4vImageProcessor:
         if not isinstance(images, list):
             images = [images]
 
-        # Preprocess each image
+        # Preprocess each image; pixel_values 为每张图一个数组的列表，便于 len(pixel_values)==num_images
         pixel_values, vision_grid_thws = [], []
         for image in images:
             patches, image_grid_thw = self._preprocess(
@@ -345,12 +359,11 @@ class Glm4vImageProcessor:
                 merge_size=merge_size,
                 do_convert_rgb=do_convert_rgb,
             )
-            pixel_values.extend(patches)
+            pixel_values.append(patches)
             vision_grid_thws.append(image_grid_thw)
-        
-        pixel_values = np.array(pixel_values)
+
         vision_grid_thws = np.array(vision_grid_thws)
-        
+
         return {"pixel_values": pixel_values, "image_grid_thw": vision_grid_thws}
 
     def get_number_of_image_patches(self, height: int, width: int, images_kwargs=None):

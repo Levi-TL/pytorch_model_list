@@ -71,11 +71,14 @@ class Glm4vProcessor:
             `BatchFeature`:
                 A dictionary containing the processed inputs.
         """
-        if not isinstance(text, list):
+        if text is None:
+            text = [""]
+        elif not isinstance(text, list):
             text = [text]
 
+        text = [t if t is not None else "" for t in text]
         text = text.copy()  # below lines change text in-place
-        
+
         image_inputs = {}
         video_inputs = {}
         image_grid_thw = None

@@ -63,7 +63,7 @@ class TestBatchFeature:
         """Test that BatchFeature inherits from dict."""
         batch = BatchFeature({"key": "value"})
         assert isinstance(batch, dict)
-        assert dict.keys(batch).keys()
+        assert "key" in batch and list(batch.keys()) == ["key"]
 
     def test_empty_initialization(self):
         """Test empty initialization."""

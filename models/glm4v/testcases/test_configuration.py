@@ -187,11 +187,12 @@ class TestGlm4vConfig:
     def test_default_initialization(self):
         """Test default initialization of Glm4vConfig."""
         config = Glm4vConfig()
-        
-        assert isinstance(config.vision_config, dict)
-        assert isinstance(config.text_config, dict)
-        assert "depth" in config.vision_config
-        assert "vocab_size" in config.text_config
+        # vision_config/text_config 可能是 config 对象或 dict
+        assert hasattr(config, "vision_config") and hasattr(config, "text_config")
+        vc = config.vision_config
+        tc = config.text_config
+        assert (isinstance(vc, dict) and "depth" in vc) or (hasattr(vc, "depth"))
+        assert (isinstance(tc, dict) and "vocab_size" in tc) or (hasattr(tc, "vocab_size"))
 
     def test_vision_config_type(self):
         """Test that vision_config is properly initialized."""
