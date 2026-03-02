@@ -1,0 +1,113 @@
+AI Agent 系统文件结构
+================================================================================
+
+pytorch_model_list/
+│
+├── tools/                                    # AI Agent 系统目录
+│   ├── agents/                               # Agent 模块
+│   │   ├── __init__.py                       # 模块初始化
+│   │   ├── base.py                           # Agent 基类
+│   │   ├── memory.py                         # 记忆系统
+│   │   ├── tools.py                          # 工具集
+│   │   ├── orchestrator.py                   # 总控 Agent
+│   │   ├── decouple_agent.py                 # 解耦 Agent
+│   │   ├── convert_agent.py                  # 转换 Agent
+│   │   ├── test_generator_agent.py           # 测试生成 Agent
+│   │   └── bug_analyzer_agent.py             # Bug 分析 Agent
+│   │
+│   ├── main.py                               # 主程序入口
+│   ├── test_system.py                        # 系统测试脚本
+│   ├── test_output.log                       # 测试输出日志
+│   └── README.md                             # 使用文档
+│
+├── models/                                   # 模型目录
+│   └── blip_2/                               # BLIP-2 模型（示例）
+│       ├── decoupling_code/                  # 解耦后的 PyTorch 代码
+│       │   ├── modeling_blip_2.py
+│       │   ├── configuration_blip_2.py
+│       │   └── utils.py
+│       │
+│       ├── mindspore_code/                   # 转换后的 MindSpore 代码
+│       │   ├── modeling_blip_2.py
+│       │   ├── configuration_blip_2.py
+│       │   └── utils.py
+│       │
+│       ├── test_case_generated/              # 生成的测试用例
+│       │   ├── test_pytorch_blip_2.py
+│       │   ├── test_mindspore_blip_2.py
+│       │   └── test_pytorch_mindspore_consistency.py
+│       │
+│       ├── bug_reports_generated/            # 生成的 bug 报告
+│       │   ├── report.md
+│       │   └── test_results.json
+│       │
+│       ├── agent_memory.json                 # Agent 记忆
+│       └── README.md                         # 模型说明
+│
+├── requirements_agents.txt                   # Agent 系统依赖
+├── PyTorch_MindSpore_API_MAPPING.md          # API 映射规则文档
+├── PLAN_AI_DRIVEN.md                         # AI 驱动的项目计划
+├── design_doc.md                             # 设计文档
+├── EXECUTION_LOG.md                          # 执行日志
+├── EXECUTION_SUMMARY.txt                     # 执行摘要
+└── FILE_STRUCTURE.txt                        # 本文件
+
+================================================================================
+核心文件说明
+================================================================================
+
+【Agent 系统核心】
+- base.py: 定义 BaseAgent 抽象类，提供 execute 方法和重试机制
+- memory.py: 实现短期/长期记忆和操作历史
+- tools.py: 提供文件操作、代码分析、命令执行、测试运行等工具
+- orchestrator.py: 总控 Agent，负责调度子 Agent
+- decouple_agent.py: 从 transformers 库中提取模型代码
+- convert_agent.py: 将 PyTorch 代码转换为 MindSpore 代码
+- test_generator_agent.py: 生成 PyTorch、MindSpore、一致性对比测试
+- bug_analyzer_agent.py: 运行测试并识别 MindSpore bug
+
+【主程序和工具】
+- main.py: 主程序入口，支持命令行参数
+- test_system.py: 系统测试脚本，使用 BLIP-2 进行验证
+- README.md: 详细的使用文档
+
+【配置和文档】
+- requirements_agents.txt: Agent 系统依赖列表
+- PyTorch_MindSpore_API_MAPPING.md: API 映射规则（237 行）
+- PLAN_AI_DRIVEN.md: AI 驱动的项目计划（984 行）
+- EXECUTION_LOG.md: 详细的执行日志
+- EXECUTION_SUMMARY.txt: 执行摘要
+
+【测试输出（BLIP-2 示例）】
+- test_pytorch_blip_2.py: PyTorch 测试用例
+- test_mindspore_blip_2.py: MindSpore 测试用例
+- test_pytorch_mindspore_consistency.py: 一致性对比测试
+- report.md: Bug 分析报告
+- test_results.json: JSON 格式的测试结果
+- agent_memory.json: Agent 记忆持久化
+
+================================================================================
+文件统计
+================================================================================
+
+Agent 核心代码:
+  - 9 个 Python 模块
+  - 约 1200 行代码
+  - 57.7 KB
+
+测试和工具:
+  - 2 个主程序
+  - 约 300 行代码
+  - 8.2 KB
+
+文档:
+  - 5 个文档文件
+  - 约 1500 行
+  - 25.4 KB
+
+总计:
+  - 16 个核心文件
+  - 约 3000 行代码/文档
+  - 91.3 KB
+
+================================================================================

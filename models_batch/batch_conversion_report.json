@@ -1,0 +1,111 @@
+{
+  "timestamp": 1772459320.0113983,
+  "total_models": 7,
+  "total_elapsed_time": 422.26747965812683,
+  "results": [
+    {
+      "model_name": "glm_image",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_image/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_image/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_image/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_image/bug_reports/report.md",
+      "elapsed_time": 59.67229223251343
+    },
+    {
+      "model_name": "glm_ocr",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_ocr/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_ocr/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_ocr/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/glm_ocr/bug_reports/report.md",
+      "elapsed_time": 59.48435616493225
+    },
+    {
+      "model_name": "llava_next",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next/bug_reports/report.md",
+      "elapsed_time": 60.06557655334473
+    },
+    {
+      "model_name": "llava_next_video",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next_video/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next_video/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next_video/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/llava_next_video/bug_reports/report.md",
+      "elapsed_time": 60.76251721382141
+    },
+    {
+      "model_name": "t5",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/t5/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/t5/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/t5/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/t5/bug_reports/report.md",
+      "elapsed_time": 60.38613796234131
+    },
+    {
+      "model_name": "mamba2",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/mamba2/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/mamba2/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/mamba2/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/mamba2/bug_reports/report.md",
+      "elapsed_time": 63.102538108825684
+    },
+    {
+      "model_name": "whisper",
+      "success": true,
+      "test_files": [
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/whisper/test_case/test_pytorch_models.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/whisper/test_case/test_mindspore_models_batch.py",
+        "/data/leiwei/modelcode/pytorch_model_list/models_batch/whisper/test_case/test_pytorch_mindspore_consistency.py"
+      ],
+      "bugs_found": 0,
+      "critical_bugs": 0,
+      "known_differences": 0,
+      "report_path": "/data/leiwei/modelcode/pytorch_model_list/models_batch/whisper/bug_reports/report.md",
+      "elapsed_time": 58.79168128967285
+    }
+  ],
+  "summary": {
+    "successful": 7,
+    "failed": 0,
+    "total_bugs": 0,
+    "total_critical_bugs": 0
+  }
+}
