@@ -16,8 +16,8 @@
 ### 实现路径
 ```
 PyTorch 模型 
-    ↓ (AI 自动解耦)
-纯 PyTorch 代码
+    ↓ (AI 自动解耦 → 完全解耦、可独立运行，无 transformers 依赖)
+纯 PyTorch 代码（仅依赖 torch + 标准库）
     ↓ (AI 自动转换)
 MindSpore 代码
     ↓ (AI 自动生成测试)
@@ -65,7 +65,7 @@ MindSpore 代码
 ┌─────────────────────────────────────────────────────────────────┐
 │                      输出                                         │
 │  models/blip_2/                                                 │
-│  ├── decoupling_code/     (纯 PyTorch 代码)                     │
+│  ├── decoupling_code/     (完全解耦的纯 PyTorch 代码，可独立运行)  │
 │  ├── mindspore_code/      (MindSpore + Ascend 代码)             │
 │  ├── test_case/           (对比测试用例)                         │
 │  └── bug_reports/         (Bug 报告和分析)                       │
@@ -79,8 +79,8 @@ MindSpore 代码
 ### 唯一示例模型：BLIP-2
 ```
 models/blip_2/
-├── decoupling_code/        # 作为解耦的参考示例
-│   ├── utils.py
+├── decoupling_code/        # 解耦参考示例（完全解耦、可独立运行，无 transformers 依赖）
+│   ├── utils.py            # 必须：包含 PreTrainedConfig、PreTrainedModel、ModelOutput、ACT2FN 等
 │   ├── configuration_blip_2.py
 │   ├── modeling_blip_2.py
 │   └── auto_stub.py
@@ -97,8 +97,9 @@ models/blip_2/
 ```
 
 ### 知识库
-- `PyTorch_MindSpore_API_MAPPING.md`：转换规则
-- `design_doc.md`：项目设计文档
+- `PyTorch_MindSpore_API_MAPPING.md`：转换规则与易错点
+- `issue_list.md`：MindSpore 框架约束或问题登记
+- `issue_repro_examples/`：最小复现示例（PyTorch vs MindSpore 对比）
 - BLIP-2 示例：唯一的参考示例
 
 ### 其他模型
@@ -294,10 +295,49 @@ class AgentTools:
 ### 阶段 2：解耦 Agent（优先级：高）
 
 #### 目标
-自动将 HuggingFace 模型解耦为纯 PyTorch 代码。
+自动将 HuggingFace 模型解耦为**完全解耦、可独立运行**的纯 PyTorch 代码。
+
+#### 核心要求（必须满足）
+
+**DecoupleAgent 输出的 decoupling_code 必须：**
+
+1. **完全解耦**：**零依赖** transformers 包，禁止任何 `from transformers` 或 `from ...xxx`（指向 transformers 的）导入
+2. **可独立运行**：仅依赖 `torch` + Python 标准库（及必要的 numpy 等），可在无 transformers 环境下直接运行
+3. **自包含**：所有依赖必须在 decoupling_code 目录内实现或引用本地模块
+
+#### 解耦规则（强制）
+
+| 原导入 | 处理方式 | 说明 |
+|--------|----------|------|
+| `from transformers.xxx` | 删除或改为本地实现 | 禁止保留 |
+| `from ...utils import logging` | 在本地 `utils.py` 实现 `logging` | 需提取或实现 |
+| `from ...configuration_utils import PreTrainedConfig` | 在本地 `utils.py` 实现 `PreTrainedConfig` | 参考 BLIP-2 |
+| `from ...modeling_utils import PreTrainedModel` | 在本地 `utils.py` 实现 `PreTrainedModel` | 参考 BLIP-2 |
+| `from ...modeling_outputs import ModelOutput` | 在本地 `utils.py` 实现 `ModelOutput` 等 | 参考 BLIP-2 |
+| `from ...activations import ACT2FN` | 在本地 `utils.py` 实现 `ACT2FN` | 参考 BLIP-2 |
+| `from ...cache_utils import Cache` | 在本地 `utils.py` 实现 `Cache` | 参考 BLIP-2 |
+| `from ..auto import AutoModel` | 在本地 `auto_stub.py` 提供 stub | 参考 BLIP-2 |
+
+#### 输出文件结构（必须）
+
+```
+decoupling_code/
+├── utils.py              # 必须！包含 PreTrainedConfig、PreTrainedModel、ModelOutput、ACT2FN、Cache、logging 等
+├── configuration_xxx.py  # 仅 from .utils import
+├── modeling_xxx.py       # 仅 from .utils import, from .configuration_xxx import
+├── auto_stub.py          # 如需 AutoModel，提供本地 stub
+└── 其他模型相关文件
+```
+
+#### 验证标准（解耦完成的必要条件）
+
+- [ ] `grep -r "transformers" decoupling_code/` 无匹配
+- [ ] `grep -r "from \.\.\." decoupling_code/` 无匹配（无指向父包的相对导入）
+- [ ] 存在 `utils.py`，且包含所有被引用的基础类/函数
+- [ ] `python -c "from decoupling_code.modeling_xxx import *"` 可成功导入（在仅安装 torch 的环境）
 
 #### 参考示例
-**唯一参考**：`models/blip_2/decoupling_code/`
+**唯一参考**：`models/blip_2/decoupling_code/`（该示例已满足完全解耦、可独立运行）
 
 #### 核心逻辑
 ```python
@@ -305,31 +345,42 @@ class AgentTools:
 
 class DecoupleAgent:
     """
-    解耦 Agent
+    解耦 Agent：产出完全解耦、可独立运行的纯 PyTorch 代码
     
-    参考示例：models/blip_2/decoupling_code/
+    强制要求：
+    - 输出代码零依赖 transformers
+    - 必须在 decoupling_code 内提供 utils.py，实现所有被引用的基础类
+    - 参考示例：models/blip_2/decoupling_code/
     """
     
     def execute(self, task: dict) -> dict:
         """执行解耦任务"""
         
         prompt = f"""
-        将 HuggingFace 模型 {task["model_name"]} 解耦为纯 PyTorch 代码。
+        将 HuggingFace 模型 {task["model_name"]} 解耦为**完全解耦、可独立运行**的纯 PyTorch 代码。
         
-        参考示例（唯一参考）：
+        参考示例（唯一参考，已满足完全解耦）：
+        {self.tools.read_file("models/blip_2/decoupling_code/utils.py")[:2000]}
         {self.tools.read_file("models/blip_2/decoupling_code/modeling_blip_2.py")[:3000]}
         
-        解耦规则：
-        1. 从 transformers 库提取模型代码
-        2. 将 `from transformers import` 改为 `from .utils import`
-        3. 处理第三方库依赖（如 einops）
-        4. 保持接口和逻辑不变
+        解耦规则（必须严格遵守）：
+        1. 从 transformers 提取模型代码
+        2. 将所有 transformers 相关导入替换为本地实现
+        3. 必须生成 utils.py，包含：PreTrainedConfig、PreTrainedModel、ModelOutput、
+           ACT2FN、Cache、logging 等所有被引用项
+        4. 禁止保留：from transformers、from ...、from ..（指向 transformers 的）
+        5. 保持接口和逻辑不变
+        6. 输出代码仅依赖 torch + 标准库
         
-        输出文件：
-        - utils.py
+        输出文件（必须）：
+        - utils.py（包含所有基础类/函数）
         - configuration_xxx.py
         - modeling_xxx.py
-        - auto_stub.py（如果需要）
+        - auto_stub.py（如需要 AutoModel）
+        
+        完成后必须通过验证：
+        - grep 无 transformers 导入
+        - 可独立导入运行
         """
         
         return self.llm.invoke(prompt, tools=self.tools)
@@ -343,7 +394,13 @@ class DecoupleAgent:
 ### 阶段 3：转换 Agent（优先级：高）
 
 #### 目标
-自动将纯 PyTorch 代码转换为 MindSpore 代码。
+自动将纯 PyTorch 代码转换为 MindSpore 代码，遵循**结构对齐、逐一替换**原则。
+
+#### 转换原则（必须遵守）
+
+- **结构对齐、逐一替换**：源文件与目标文件结构一一对应，类数、方法数、分支数一致，代码行数接近
+- **禁止精简实现**：不得做「仅主路径」「精简版」；必须完整覆盖所有类、分支、可选参数
+- **仅替换框架 API**：torch→mint、nn.Module→nn.Cell、forward→construct，逻辑/docstring 不变
 
 #### 参考示例
 **唯一参考**：`models/blip_2/mindspore_code/`
@@ -376,10 +433,10 @@ class ConvertAgent:
         {self.tools.read_file("models/blip_2/mindspore_code/modeling_blip_2.py")[:2000]}
         
         关键要求：
-        1. 严格按照映射规则转换所有 API
-        2. 注意易错点（使用 mint.cat 而非 mint.concat，位置参数而非关键字参数）
-        3. 保持文件名一致（不加 _ms 后缀）
-        4. 保持代码逻辑和结构不变
+        1. 结构对齐：N 个类→N 个类，不删减、不合并，代码行数接近
+        2. 严格按照映射规则转换所有 API（见 PyTorch_MindSpore_API_MAPPING.md）
+        3. 易错点：mint.cat（非 concat）、位置参数、zeros 用 tuple、dtype 用 mindspore.int32（非 mint.int64）
+        4. 保持文件名一致（不加 _ms 后缀）
         
         转换后必须验证：
         - 无语法错误
@@ -729,6 +786,54 @@ class BugAnalyzerAgent:
 
 ---
 
+### 问题定位调试流程（Bug 分析 Agent 必须遵循）
+
+当测试失败时，需判定是 **MindSpore 框架约束/ bug** 还是 **转换问题**，并采取对应动作。
+
+#### 流程步骤
+
+```
+测试失败
+    │
+    ▼
+步骤 1：最小化复现
+    │ 从完整调用逐步精简，得到最小可运行脚本（数十行内）
+    ▼
+步骤 2：对称对比
+    │ 同一逻辑下：PyTorch 版本 vs MindSpore 版本（仅 API 替换）
+    ▼
+步骤 3：判定
+    ├─ PyTorch 成功 + MindSpore 失败 + 可复现 → 倾向 MindSpore 框架约束/bug
+    │   └→ 生成简化用例 → issue_repro_examples/issue_N_*.py
+    │   └→ 登记到 issue_list.md
+    │
+    ├─ MindSpore 成功（等价调用）→ 倾向转换问题
+    │   └→ 在 PyTorch_MindSpore_API_MAPPING.md 中补充映射/易错点
+    │
+    └─ 无法复现 → 继续排查（配置、数据、业务逻辑）
+```
+
+#### 判定规则
+
+| 现象 | 判定 | 后续动作 |
+|------|------|----------|
+| PyTorch 成功、MindSpore 失败、最小脚本可复现 | **MindSpore 框架约束或 bug** | 生成 `issue_repro_examples/issue_N_*.py`，登记 `issue_list.md` |
+| 等价调用下 MindSpore 成功 | **转换问题** | 在 `PyTorch_MindSpore_API_MAPPING.md` 中补充规则 |
+| 最小化后无法复现 | 配置/数据/逻辑差异 | 继续缩小范围，必要时检查框架版本 |
+
+#### 输出与归档
+
+- **框架问题**：`issue_repro_examples/issue_N_*.py`（可运行示例） + `issue_list.md`（条目）
+- **转换问题**：`PyTorch_MindSpore_API_MAPPING.md` 第 8.1 节易错点或新增映射
+
+#### 参考
+
+- 复现示例：`issue_repro_examples/`
+- 框架问题登记：`issue_list.md`
+- 映射规则：`PyTorch_MindSpore_API_MAPPING.md`
+
+---
+
 ### 阶段 6：端到端集成（优先级：高）
 
 #### 目标
@@ -833,7 +938,7 @@ python auto_convert.py --model "Salesforce/blip2-opt-2.7b" --run-tests --generat
 ### 完整的输出目录
 ```
 models/xxx/
-├── decoupling_code/              # 纯 PyTorch 代码
+├── decoupling_code/              # 完全解耦的纯 PyTorch 代码（可独立运行，无 transformers 依赖）
 │   ├── utils.py
 │   ├── configuration_xxx.py
 │   ├── modeling_xxx.py
@@ -851,11 +956,14 @@ models/xxx/
 │   ├── test_xxx_mindspore_modeling.py
 │   └── test_pytorch_mindspore_consistency.py  # 对比测试（最重要！）
 │
-└── bug_reports/                  # Bug 报告（新增！）
+└── bug_reports/                  # Bug 报告（含调试流程判定）
     ├── report.md                 # 总体报告
     ├── bug_001_shape_mismatch.md
-    ├── bug_002_numerical_diff.md
-    └── test_results.json         # 测试结果（JSON 格式）
+    └── test_results.json
+
+# 项目根目录
+issue_repro_examples/             # 框架问题最小复现
+issue_list.md                     # 框架约束/问题登记
 ```
 
 ---
@@ -953,7 +1061,7 @@ models/xxx/
 3. [ ] 实现工具集（AgentTools）
 
 ### 近期计划（本月）
-1. [ ] 完成解耦 Agent
+1. [ ] 完成解耦 Agent（必须产出完全解耦、可独立运行的代码，无 transformers 依赖）
 2. [ ] 完成转换 Agent
 3. [ ] 测试端到端流程（转换 BLIP-2 之外的第一个模型）
 

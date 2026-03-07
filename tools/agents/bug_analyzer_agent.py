@@ -15,8 +15,9 @@ class BugAnalyzerAgent(BaseAgent):
     1. 运行 PyTorch 测试（基线）
     2. 运行 MindSpore 测试
     3. 运行一致性对比测试（最重要！）
-    4. 分析失败原因：MindSpore bug vs 已知差异 vs 转换错误
-    5. 生成详细的 bug 报告
+    4. 分析失败原因：MindSpore 框架约束/bug vs 转换问题
+    5. 遵循问题定位调试流程（PLAN_AI_DRIVEN.md）
+    6. 生成 bug 报告；框架问题→issue_list.md，转换问题→补充映射规则
     """
     
     def execute(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -59,9 +60,12 @@ class BugAnalyzerAgent(BaseAgent):
         self.log("Running consistency tests...")
         consistency_results = self._run_consistency_tests(test_dir)
         
-        # 步骤 4：分析测试结果
+        # 步骤 4：分析测试结果，并判定问题类型（框架约束/bug vs 转换问题）
         self.log("Analyzing test results...")
         analysis = self._analyze_results(pytorch_results, mindspore_results, consistency_results)
+
+        # 步骤 4b：应用调试流程判定（见 PLAN_AI_DRIVEN 问题定位调试流程）
+        analysis = self._apply_debugging_workflow(analysis, task)
         
         # 步骤 5：生成 bug 报告
         self.log("Generating bug reports...")
@@ -204,8 +208,41 @@ class BugAnalyzerAgent(BaseAgent):
             "inplace operation",  # MindSpore 不支持某些 inplace 操作
             "requires_grad",  # 梯度相关差异
         ]
-        
         return any(pattern in error_msg.lower() for pattern in known_patterns)
+
+    def _apply_debugging_workflow(
+        self, analysis: Dict[str, Any], task: Dict[str, Any]
+    ) -> Dict[str, Any]:
+        """
+        应用问题定位调试流程（PLAN_AI_DRIVEN.md）
+        判定：MindSpore 框架约束/bug → issue_list.md
+             转换问题 → 建议补充 PyTorch_MindSpore_API_MAPPING.md
+        """
+        model_dir = task.get("model_dir", "")
+        for bug in analysis.get("bugs", []):
+            bug["_suggested_action"] = self._classify_bug_action(bug, task)
+            if bug["_suggested_action"] == "framework_issue":
+                bug["_minimal_repro_path"] = "issue_repro_examples/issue_N_*.py"
+                bug["_register_to"] = "issue_list.md"
+            else:
+                bug["_suggested_action"] = "conversion_issue"
+                bug["_register_to"] = "PyTorch_MindSpore_API_MAPPING.md §8.1"
+        for err in analysis.get("conversion_errors", []):
+            err["_register_to"] = "PyTorch_MindSpore_API_MAPPING.md"
+        return analysis
+
+    def _classify_bug_action(self, bug: Dict[str, Any], task: Dict[str, Any]) -> str:
+        """判定 bug 属于框架问题还是转换问题"""
+        error_msg = (bug.get("error") or "").lower()
+        # 转换相关：易错 API、映射遗漏
+        conversion_patterns = [
+            "mint.concat", "mint.int64", "has_bias",
+            "axis=1", "dim=1",  # 关键字参数问题
+        ]
+        if any(p in error_msg for p in conversion_patterns):
+            return "conversion_issue"
+        # 默认为框架问题，需最小化复现
+        return "framework_issue"
     
     def _generate_bug_reports(
         self, 
@@ -263,13 +300,19 @@ class BugAnalyzerAgent(BaseAgent):
 
 """
         
-        # 添加 bug 列表
+        # 添加 bug 列表（含调试流程判定结果）
         for i, bug in enumerate(analysis["bugs"], 1):
             bug_id = f"bug_{i:03d}_{bug['type']}"
+            action = bug.get("_suggested_action", "")
+            register_to = bug.get("_register_to", "")
             report += f"### {bug_id}\n"
             report += f"- **类型**: {bug['type']}\n"
             report += f"- **严重性**: {bug['severity']}\n"
             report += f"- **测试**: {bug['test']}\n"
+            if action == "framework_issue":
+                report += f"- **判定**: MindSpore 框架约束/bug → 生成最小复现，登记 {register_to}\n"
+            else:
+                report += f"- **判定**: 转换问题 → 补充 {register_to}\n"
             report += f"- **详细报告**: [{bug_id}.md](./{bug_id}.md)\n\n"
         
         # 添加已知差异
@@ -287,8 +330,8 @@ class BugAnalyzerAgent(BaseAgent):
         report += "\n## 建议\n\n"
         if summary["total_bugs"] > 0:
             report += "1. 优先修复严重 (Critical) 和高 (High) 级别的 bug\n"
-            report += "2. 对于数值不一致的 bug，检查 MindSpore API 实现是否与 PyTorch 一致\n"
-            report += "3. 将 bug 报告提交给 MindSpore 团队\n"
+            report += "2. 框架问题：生成最小复现至 issue_repro_examples/，登记 issue_list.md，可向 MindSpore 社区提单\n"
+            report += "3. 转换问题：在 PyTorch_MindSpore_API_MAPPING.md 补充映射/易错点\n"
         else:
             report += "未发现 MindSpore bug，转换成功！\n"
         
@@ -332,6 +375,10 @@ PyTorch 和 MindSpore 的输出应该一致（shape、dtype、数值）
 
 ## 建议
 {self._generate_bug_fix_suggestion(bug)}
+
+## 调试流程判定
+- **类型**: {bug.get('_suggested_action', '')} 
+- **登记**: {bug.get('_register_to', '')}
 
 ## 相关文件
 - 测试文件: `test_case/{os.path.basename(bug['test'])}`

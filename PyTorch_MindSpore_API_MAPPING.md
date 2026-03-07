@@ -6,6 +6,7 @@
 - **系统性转换流程**（第 0 节）：适用于任何模型的通用转换策略、工作流和检查清单
 - **API 映射规则**（第 1-7 节）：具体的 API 对应关系和转换示例
 - **易错点总结**（第 8 节）：常见错误和避免方法
+- **MindSpore 框架约束或问题**（第 9 节）：框架侧易错点，详见 [issue_list.md](issue_list.md)
 
 本指南基于实际项目转换经验整理，适用于各类深度学习模型的框架迁移工作。
 
@@ -26,6 +27,7 @@
 - [7. 工具函数映射](#7-工具函数映射)
 - [8. 重要注意事项](#8-重要注意事项)
   - [8.1 常见易错点](#81-常见易错点--勿用替代)
+- [9. MindSpore 框架约束或问题](#9-mindspore-框架约束或问题)
 
 ---
 
@@ -69,11 +71,13 @@ utils*.py → configuration*.py → modeling*.py → 辅助模块
 
 | 原则 | 说明 |
 |------|------|
-| ✅ **保持结构完全对应** | 源文件 N 个类/函数 → 目标文件 N 个类/函数（一对一） |
-| ✅ **仅替换框架 API** | 只改 `torch.*` → `mint.*`，逻辑/算法/命名不变 |
+| ✅ **结构对齐、逐一替换** | 源文件与目标文件**结构完全对应**：N 个类 → N 个类，每个方法、分支逐一替换框架 API，代码行数应非常接近 |
+| ✅ **保持结构完全对应** | 源文件 N 个类/函数 → 目标文件 N 个类/函数（一对一），不删减、不合并 |
+| ✅ **仅替换框架 API** | 只改 `torch.*` → `mint.*`、`nn.Module` → `nn.Cell`、`forward` → `construct`，逻辑/算法/命名/docstring 不变 |
 | ✅ **基础设施层完整转换** | utils 所有内容都要转换，不可删减 |
 | ❌ **不重复定义** | modeling 不重复定义 utils 已有内容（如 ACT2FN） |
-| ✅ **转换前列清单** | `grep "^class "` / `grep "^def "` 列出所有项，逐项核对 |
+| ❌ **禁止精简实现** | 不得做「仅主路径」「精简版」转换；必须完整覆盖所有类、分支、可选参数 |
+| ✅ **转换前列清单** | `grep "^class "` / `grep "^def "` 列出所有项，逐项核对，确保数量一致 |
 
 ---
 
@@ -149,6 +153,9 @@ python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspor
 | `torch.triu(x, diagonal)` | `mint.triu(x, diagonal)` | 上三角 |
 | `torch.rsqrt(x)` | `mint.rsqrt(x)` | 平方根倒数 |
 | `x.repeat_interleave(n, dim)` | `x.repeat_interleave(n, axis)` | 重复 |
+| `x.transpose(dim0, dim1)` | `x.transpose(dim0, dim1)` | 见下方说明 |
+| `x.permute(d0, d1, ...)` | `x.transpose(d0, d1, ...)` | 维序重排，两框架语义相同 |
+
 
 ---
 
@@ -171,7 +178,7 @@ python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspor
 | `torch.sigmoid(x)` | `mint.sigmoid(x)` | Sigmoid |
 | `torch.tanh(x)` | `mint.tanh(x)` | Tanh |
 | `torch.gelu(x)` | `mint.gelu(x)` | GELU |
-| `F.silu(x)` / `torch.silu(x)` | `mint.silu(x)` | SiLU/Swish |
+| `torch.silu(x)` | `mint.silu(x)` | SiLU|
 
 **ACT2FN 字典转换**：`{"gelu": torch.gelu, ...}` → `{"gelu": mint.gelu, ...}`
 
@@ -204,11 +211,23 @@ python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspor
 
 | PyTorch | ✅ 正确 MindSpore | ❌ 勿用 | 说明 |
 |---------|------------------|--------|------|
-| `torch.cat(tensors, dim=1)` | `mint.cat(tensors, 1)` | `mint.concat` 或 `mint.cat(..., axis=1)` | 用 **cat** 且优先位置参数 |
-| `torch.softmax(x, dim=-1)` | `mint.softmax(x, -1)` | `mint.softmax(x, axis=-1)` | 优先**位置参数**，keyword 可能报错 |
+| `nn.Linear(in, out, bias=True)` | `mint.nn.Linear(in, out, bias=True)` | `mint.nn.Linear(..., has_bias=True)` | 两接口均为 **bias**，转换时保持参数名即可 |
+| `torch.cat(tensors, dim=1)` | `mint.cat(tensors, dim=1)` | `mint.concat` 或 `mint.cat(..., axis=1)` | 用 **cat** 且优先位置参数 |
+| `torch.softmax(x, dim=-1)` | `mint.softmax(x, dim=-1)` | `mint.softmax(x, axis=-1)` | 优先**位置参数**，keyword 可能报错 |
 | `torch.zeros(1, 32, 768)` | `mint.zeros((1, 32, 768))` | `mint.zeros(1, 32, 768)` | 接收 **tuple**，非多参数 |
+| `tensor.astype(torch.int64)` | `tensor.astype(mindspore.int32)` 或 `mindspore.int64` | `tensor.astype(mint.int64)` | dtype 从 **mindspore** 取，`mint` 无 int64 等 dtype |
 
-**检查命令**：`rg "mint\.(concat|softmax.*axis=|zeros\([^(])" target/`
+**检查命令**：`rg "mint\.(concat|softmax.*axis=|zeros\([^(]|int64)" target/`；`rg "has_bias" mindspore_code/`（误写 has_bias 会报错，应统一用 bias；mint.int64 不存在，用 mindspore.int32/int64）
+
+---
+
+## 9. MindSpore 框架约束或问题
+
+本节记录在 PyTorch→MindSpore 转换中，属于 **MindSpore 框架本身** 的约束或问题（非映射规则笔误）。此类问题适合在 MindSpore 社区提单推动改进。各问题详情见代码仓根目录 [issue_list.md](issue_list.md)。
+
+| 编号 | 场景 | 规避方案 |
+|------|------|----------|
+| （暂无） | — | — |
 
 ---
 
@@ -239,3 +258,4 @@ from mindspore import nn, mint
 import MindSpore.mint.nn.functional as F
 from mindspore import initializer as init
 ```
+

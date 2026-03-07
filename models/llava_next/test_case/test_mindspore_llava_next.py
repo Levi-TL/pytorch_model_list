@@ -1,47 +1,47 @@
-"""PyTorch blip_2 模型测试"""
+"""MindSpore llava_next 模型测试"""
 
 import pytest
-import torch
+import mindspore
+import mindspore.mint as mint
 import sys
 import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "decoupling_code"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "mindspore_code"))
 
-from modeling_blip_2 import Model
-from configuration_blip_2 import Config
+from modeling_llava_next import LlavaNextModelOutputWithPast
+from configuration_llava_next import LlavaNextConfig
 
 
-@pytest.mark.pytorch
-class TestPyTorchModel:
-    """测试 PyTorch 版本的 Model"""
+@pytest.mark.mindspore
+class TestMindSporeLlavaNextModelOutputWithPast:
+    """测试 MindSpore 版本的 LlavaNextModelOutputWithPast"""
     
     @pytest.fixture
     def config(self):
         """创建测试配置"""
-        return Config()
+        return LlavaNextConfig()
     
     @pytest.fixture
     def model(self, config):
         """创建测试模型"""
-        model = Model(config)
-        model.eval()
+        model = LlavaNextModelOutputWithPast(config)
+        model.set_train(False)
         return model
     
     def test_model_initialization(self, model):
         """测试模型初始化"""
         assert model is not None
-        assert isinstance(model, Model)
+        assert isinstance(model, LlavaNextModelOutputWithPast)
     
-    def test_forward_pass(self, model):
-        """测试前向传播"""
+    def test_construct_pass(self, model):
+        """测试 construct 方法"""
         batch_size = 2
         seq_length = 10
         
         # 创建虚拟输入
-        input_ids = torch.randint(0, 1000, (batch_size, seq_length))
+        input_ids = mint.randint(0, 1000, (batch_size, seq_length))
         
-        with torch.no_grad():
-            outputs = model(input_ids)
+        outputs = model(input_ids)
         
         # 验证输出
         assert outputs is not None
@@ -51,20 +51,18 @@ class TestPyTorchModel:
     
     def test_output_shape(self, model):
         """测试输出形状"""
-        input_ids = torch.randint(0, 1000, (1, 5))
+        input_ids = mint.randint(0, 1000, (1, 5))
         
-        with torch.no_grad():
-            outputs = model(input_ids)
+        outputs = model(input_ids)
         
         if hasattr(outputs, "last_hidden_state"):
             assert len(outputs.last_hidden_state.shape) == 3
     
     def test_output_dtype(self, model):
         """测试输出数据类型"""
-        input_ids = torch.randint(0, 1000, (1, 5))
+        input_ids = mint.randint(0, 1000, (1, 5))
         
-        with torch.no_grad():
-            outputs = model(input_ids)
+        outputs = model(input_ids)
         
         if hasattr(outputs, "last_hidden_state"):
-            assert outputs.last_hidden_state.dtype == torch.float32
+            assert outputs.last_hidden_state.dtype == mindspore.float32

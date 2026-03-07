@@ -148,3 +148,7 @@ Thumbs.db
 
 # Project specific
 *.log
+kernel_meta/
+.pytest_report.json
+agent_memory.json
+offload/

@@ -1,0 +1,26 @@
+{
+  "model_name": "llava_next",
+  "decouple_success": true,
+  "convert_success": true,
+  "output_files": {
+    "decoupling_code": [
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/decoupling_code/configuration_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/decoupling_code/processing_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/decoupling_code/image_processing_llava_next_fast.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/decoupling_code/image_processing_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/decoupling_code/modeling_llava_next.py"
+    ],
+    "mindspore_code": [
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/mindspore_code/configuration_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/mindspore_code/modeling_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/mindspore_code/processing_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/mindspore_code/image_processing_llava_next_fast.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/mindspore_code/image_processing_llava_next.py"
+    ],
+    "test_files": [
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/test_case/test_pytorch_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/test_case/test_mindspore_llava_next.py",
+      "/data/leiwei/modelcode/pytorch_model_list/models/llava_next/test_case/test_pytorch_mindspore_consistency.py"
+    ]
+  }
+}

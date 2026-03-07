@@ -111,39 +111,31 @@ python tools/test_system.py
 pytorch_model_list/
 ├── tools/                          # AI Agent 系统
 │   ├── agents/                     # Agent 模块
-│   │   ├── base.py                 # Agent 基类
-│   │   ├── memory.py               # 记忆系统
-│   │   ├── tools.py                # 工具集
-│   │   ├── orchestrator.py         # 总控 Agent
-│   │   ├── decouple_agent.py       # 解耦 Agent
-│   │   ├── convert_agent.py        # 转换 Agent
-│   │   ├── test_generator_agent.py # 测试生成 Agent
-│   │   └── bug_analyzer_agent.py   # Bug 分析 Agent
 │   ├── main.py                     # 主程序入口
 │   ├── batch_convert.py            # 批量转换脚本
 │   └── README.md                   # 使用文档
 ├── models/                         # 模型目录
-│   ├── blip_2/                     # BLIP-2 模型
-│   ├── glm_image/                  # GLM-Image 模型
-│   ├── glm_ocr/                    # GLM-OCR 模型
-│   ├── llava_next/                 # LLaVA-NeXT 模型
-│   ├── t5/                         # T5 模型
-│   ├── mamba2/                     # Mamba2 模型
-│   ├── whisper/                    # Whisper 模型
-│   └── BATCH_CONVERSION_REPORT.md  # 批量转换报告
+│   ├── blip_2/                     # 唯一参考示例（decoupling_code + mindspore_code + test_case）
+│   ├── glm_image/  llava_next/     # 其他验证模型
+│   └── ...
+├── docs/                           # 文档
+│   ├── archive/                    # 历史文档
+│   ├── execution/                  # 执行日志与报告
+│   └── DIRECTORY_STRUCTURE.md      # 目录说明
+├── issue_repro_examples/           # MindSpore 问题最小复现示例
 ├── PyTorch_MindSpore_API_MAPPING.md # API 映射规则
-├── PLAN_AI_DRIVEN.md               # AI 驱动的项目计划
-└── requirements_agents.txt         # Agent 系统依赖
+├── PLAN_AI_DRIVEN.md               # 主设计文档
+├── issue_list.md                   # 框架约束/问题登记
+└── requirements_agents.txt
 ```
 
 ## 📖 详细文档
 
 - **使用文档**: [tools/README.md](tools/README.md)
-- **项目计划**: [PLAN_AI_DRIVEN.md](PLAN_AI_DRIVEN.md)
+- **主设计文档**: [PLAN_AI_DRIVEN.md](PLAN_AI_DRIVEN.md)
 - **设计文档**: [design_doc.md](design_doc.md)
 - **API 映射规则**: [PyTorch_MindSpore_API_MAPPING.md](PyTorch_MindSpore_API_MAPPING.md)
-- **执行日志**: [EXECUTION_LOG.md](EXECUTION_LOG.md)
-- **批量转换报告**: [models/BATCH_CONVERSION_REPORT.md](models/BATCH_CONVERSION_REPORT.md)
+- **执行日志与报告**: [docs/execution/](docs/execution/)
 
 ## 🎯 系统特性
 

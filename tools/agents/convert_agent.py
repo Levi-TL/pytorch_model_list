@@ -10,11 +10,10 @@ class ConvertAgent(BaseAgent):
     """
     转换 Agent：将 PyTorch 代码转换为 MindSpore 代码
     
-    核心职责：
-    1. 按照转换顺序处理文件（utils → configuration → modeling → 辅助）
-    2. 应用 API 映射规则
-    3. 修复导入路径
-    4. 验证转换结果
+    核心原则（见 PLAN_AI_DRIVEN.md 阶段 3）：
+    - 结构对齐、逐一替换：类数、方法数、分支一致，行数接近
+    - 禁止精简实现：完整覆盖所有类、分支
+    - 仅替换框架 API：torch→mint, nn.Module→nn.Cell, forward→construct
     
     参考文档：PyTorch_MindSpore_API_MAPPING.md
     """
@@ -30,8 +29,8 @@ class ConvertAgent(BaseAgent):
             "torch.nn.Module": "mindspore.nn.Cell",
             "nn.Module": "nn.Cell",
             
-            # 常用层
-            "nn.Linear": "nn.Dense",
+            # 常用层（mint 兼容层与 PyTorch 参数一致，用 bias 非 has_bias）
+            "nn.Linear": "mint.nn.Linear",
             "nn.Dropout": "nn.Dropout",
             "nn.LayerNorm": "nn.LayerNorm",
             "nn.Embedding": "nn.Embedding",
@@ -80,10 +79,9 @@ class ConvertAgent(BaseAgent):
             "torch.tensor": "mint.tensor",
         }
         
-        # 方法名映射
+        # 方法名映射（注意：.size() 由下方正则单独处理，不在此映射）
         self.method_mappings = {
             "forward": "construct",
-            ".size(": ".shape[",
             ".view(": ".reshape(",
             ".contiguous()": "",  # MindSpore 不需要 contiguous
         }
@@ -273,7 +271,12 @@ class ConvertAgent(BaseAgent):
                 content = re.sub(pattern, new_api, content)
                 changes["api_calls"] += count
         
-        # 3. 转换方法名
+        # 3. 先处理 .size() 转换（必须在 method_mappings 之前，避免破坏）
+        # .size(n) -> .shape[n], .size() -> .shape
+        content = re.sub(r'\.size\((\d+)\)', r'.shape[\1]', content)
+        content = re.sub(r'\.size\(\)', r'.shape', content)
+
+        # 4. 转换方法名
         for old_method, new_method in self.method_mappings.items():
             if old_method in content:
                 if old_method == "forward":
@@ -285,10 +288,5 @@ class ConvertAgent(BaseAgent):
                     count = content.count(old_method)
                     content = content.replace(old_method, new_method)
                     changes["methods"] += count
-        
-        # 4. 特殊处理：修复 .size() 转换
-        # .size() -> .shape 但需要注意索引
-        content = re.sub(r'\.size\((\d+)\)', r'.shape[\1]', content)
-        content = re.sub(r'\.size\(\)', '.shape', content)
         
         return content, changes

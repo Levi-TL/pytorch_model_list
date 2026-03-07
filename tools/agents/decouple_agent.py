@@ -149,7 +149,7 @@ class DecoupleAgent(BaseAgent):
         分类文件类型
         
         Returns:
-            "modeling" | "configuration" | "image_processing" | "tokenization" | "utils" | None
+            "modeling" | "configuration" | "image_processing" | "tokenization" | "processing" | "utils" | None
         """
         if "modeling_" in filename:
             return "modeling"
@@ -159,6 +159,8 @@ class DecoupleAgent(BaseAgent):
             return "image_processing"
         elif "tokenization_" in filename or "tokenizer_" in filename:
             return "tokenization"
+        elif "processing_" in filename:
+            return "processing"
         elif filename == "utils.py":
             return "utils"
         return None

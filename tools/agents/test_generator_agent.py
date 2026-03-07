@@ -84,10 +84,10 @@ class TestGeneratorAgent(BaseAgent):
             "has_text": False
         }
         
-        # 扫描 modeling 文件
+        # 扫描 modeling 文件（list_files 返回相对 workspace 的完整路径）
         modeling_files = self.tools.list_files(decouple_dir, "modeling_*.py")
         if modeling_files:
-            modeling_path = os.path.join(decouple_dir, modeling_files[0])
+            modeling_path = modeling_files[0]  # 已是完整相对路径
             content = self.tools.read_file(modeling_path)
             result = self.tools.parse_python(content)
             
@@ -100,7 +100,7 @@ class TestGeneratorAgent(BaseAgent):
         # 扫描 configuration 文件
         config_files = self.tools.list_files(decouple_dir, "configuration_*.py")
         if config_files:
-            config_path = os.path.join(decouple_dir, config_files[0])
+            config_path = config_files[0]  # 已是完整相对路径
             content = self.tools.read_file(config_path)
             result = self.tools.parse_python(content)
             

@@ -20,10 +20,10 @@ class TestPyTorchMindSporeConsistency:
     @pytest.fixture
     def pytorch_model(self):
         """创建 PyTorch 模型"""
-        from decoupling_code.modeling_models import Model as PyTorchModel
-        from decoupling_code.configuration_models import Config
+        from decoupling_code.modeling_llava_next import LlavaNextModelOutputWithPast as PyTorchModel
+        from decoupling_code.configuration_llava_next import LlavaNextConfig
         
-        config = Config()
+        config = LlavaNextConfig()
         model = PyTorchModel(config)
         model.eval()
         return model
@@ -31,10 +31,10 @@ class TestPyTorchMindSporeConsistency:
     @pytest.fixture
     def mindspore_model(self):
         """创建 MindSpore 模型"""
-        from mindspore_code.modeling_models import Model as MindSporeModel
-        from mindspore_code.configuration_models import Config
+        from mindspore_code.modeling_llava_next import LlavaNextModelOutputWithPast as MindSporeModel
+        from mindspore_code.configuration_llava_next import LlavaNextConfig
         
-        config = Config()
+        config = LlavaNextConfig()
         model = MindSporeModel(config)
         model.set_train(False)
         return model
