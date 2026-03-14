@@ -1,0 +1,1 @@
+# AltCLIP MindSpore model

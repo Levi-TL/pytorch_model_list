@@ -116,7 +116,7 @@ class Blip2VisionEmbeddings(nn.Cell):
     def interpolate_pos_encoding(self, embeddings, height: int, width: int):
         """
         This method allows to interpolate the pre-trained position encodings, to be able to use the model on higher resolution
-        images. torch.jit.is_tracing() replaced with False per conversion rules.
+        images. JIT tracing check replaced with False per conversion rules.
         """
         num_patches = embeddings.shape[1] - 1
         num_positions = self.position_embedding.shape[1] - 1

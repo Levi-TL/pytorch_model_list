@@ -16,8 +16,10 @@
   - [0.1 转换顺序](#01-转换顺序严格遵守)
   - [0.2 基础设施层转换规则](#02-基础设施层utils转换规则)
   - [0.3 关键原则](#03-关键原则所有模型适用)
+  - [0.3.1 一对一映射约束](#031-一对一映射约束modeling-文件)
   - [0.4 转换工作流](#04-转换工作流简化版)
-  - [0.5 检查清单](#05-转换检查清单快速验证)
+  - [0.5 强制规则](#05-强制规则不得违反)
+  - [0.6 转换检查清单](#06-转换检查清单快速验证)
 - [1. 模块基类映射](#1-模块基类映射)
 - [2. 神经网络层映射](#2-神经网络层映射)
 - [3. 张量操作映射](#3-张量操作映射)
@@ -79,34 +81,78 @@ utils*.py → configuration*.py → modeling*.py → 辅助模块
 | ❌ **禁止精简实现** | 不得做「仅主路径」「精简版」转换；必须完整覆盖所有类、分支、可选参数 |
 | ✅ **转换前列清单** | `grep "^class "` / `grep "^def "` 列出所有项，逐项核对，确保数量一致 |
 
+### 0.3.1 一对一映射约束（modeling 文件）
+
+| 约束 | 说明 | 校验 |
+|------|------|------|
+| **类数量** | 源 N 个 class → 目标 N 个 class | `grep -c "^class "` 相同 |
+| **方法数量** | 源 N 个 def → 目标 N 个 def | 方法数相同 |
+| **行数** | 目标行数 ≥ 源行数 × 85% | `wc -l` 对比 |
+| **Docstring** | 不删除、不合并 docstring；类型注解可改 torch→Tensor/Any，但保持结构 | 人工抽查 |
+| **分支/参数** | 不删减可选分支、不省略参数 | 逐方法对比 |
+
+**禁止**：精简实现、合并类、删除示例注释、用单行替代多行逻辑。
+
 ---
 
 ### 0.4 转换工作流（简化版）
 
 ```
-1. 准备：列出文件清单，识别依赖关系
+1. 准备：grep "^class " modeling_*.py 列清单 → 逐类逐方法对应
 2. 转换 utils：grep "^class|^def" 列清单 → 逐项判断框架依赖 → 转换
-3. 转换 configuration：检查导入路径（通常无需修改，因为文件名一致）
-4. 转换 modeling：改导入 → 全局替换（nn.Module → nn.Cell, forward → construct）→ 转换 API
-5. 测试：编写 test_*_mindspore_*.py，运行验证
+3. 转换 configuration：检查导入路径（通常无需修改）
+4. 转换 modeling：按类/方法顺序，逐块转换（仅改 API，不删 docstring/分支）
+   - 每完成一个类，核对方法数量
+   - 目标行数保持与源接近
+5. 校验：类数、方法数、行数 → 测试
 ```
 
-**常见错误**：跳过 utils、只转部分、重复定义、易错 API（见 8.1 节）
+**常见错误**：跳过 utils、只转部分、删除 docstring、精简实现、易错 API（见 8.1 节）
 
 ---
 
-### 0.5 转换检查清单（快速验证）
+### 0.5 强制规则（不得违反）
+
+以下规则转换时必须遵守，校验未通过不得进入下一阶段。
+
+| 类别 | 正确 | 勿用 |
+|------|------|------|
+| **全连接层** | `mint.nn.Linear(in, out, bias=...)` | `nn.Dense`、`nn.Linear`（非 mint）、`has_bias` |
+| **张量操作** | `mint.cat`、`mint.matmul`、`mint.softmax`、`mint.transpose`、`mint.zeros`、`mint.ones`、`mint.randn` 等 | `ops.cat`、`ops.matmul` 等 `ops.*` |
+| **masked_scatter** | `tensor.masked_scatter(mask, source)` | 自定义 `masked_scatter(target, mask, source)` 函数 |
+| **导入** | `from mindspore import nn, mint`，张量操作用 `mint.*` | 仅用 `ops` 替代 `mint` |
+
+**ops vs mint**：`torch.*` 应映射到 `mint.*`，`mint` 为 MindSpore 的 PyTorch 兼容层；`ops` 为原生接口，转换时**禁止**用 `ops` 替代 `mint`。
+
+---
+
+### 0.6 转换检查清单（快速验证）
+
+转换完成后按顺序执行以下检查，**全部通过**方可视为转换合格：
 
 ```bash
-# 1. 检查类/函数数量一致性
+# 1. 类/函数数量一致性
 grep -c "^class " decoupling_code/utils.py && grep -c "^class " mindspore_code/utils.py
 grep -c "^def " decoupling_code/utils.py && grep -c "^def " mindspore_code/utils.py
 
-# 2. 检查 torch 残留、易错 API
-rg "torch\.|nn\.Module|def forward\(" mindspore_code/  # 应为空
-rg "mint\.(concat|softmax.*axis=|zeros\([^(])" mindspore_code/  # 应为空
+# 2. torch 残留（应为空）
+rg "torch\.|nn\.Module|def forward\(" mindspore_code/
 
-# 3. 导入测试
+# 3. 强制规则合规：禁用 ops 替代 mint（应为空）
+rg "ops\.(cat|matmul|softmax|transpose|zeros|ones|randn|cast|broadcast|nonzero|tensor_scatter)" mindspore_code/
+
+# 4. 强制规则合规：禁用 nn.Dense / has_bias（应为空）
+rg "nn\.Dense|has_bias" mindspore_code/
+
+# 5. 易错 API（应为空）
+rg "mint\.(concat|zeros\([^(])" mindspore_code/
+rg "softmax.*axis=|int64" mindspore_code/  # axis 优先用 dim；dtype 用 mindspore.int32
+
+# 6. 一对一映射：modeling 文件结构
+grep -c "^class " decoupling_code/modeling_*.py mindspore_code/modeling_*.py  # 类数应相同
+wc -l decoupling_code/modeling_*.py mindspore_code/modeling_*.py  # 行数应接近（目标 ≥ 源×85%）
+
+# 7. 导入测试
 python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspore_code.modeling_xxx import XxxModel"
 ```
 
@@ -132,6 +178,7 @@ python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspor
 | `nn.LayerNorm(shape, eps)` | `mint.nn.LayerNorm(shape, eps)` | 层归一化 |
 | `nn.Embedding(num, dim)` | `mint.nn.Embedding(num, dim)` | 嵌入层 |
 | `nn.Dropout(p)` | `mint.nn.Dropout(p)` | Dropout层 |
+| `nn.CrossEntropyLoss` | `mint.nn.CrossEntropyLoss` | 交叉熵损失 |
 
 ---
 
@@ -211,13 +258,14 @@ python -c "from mindspore_code.configuration_xxx import XxxConfig; from mindspor
 
 | PyTorch | ✅ 正确 MindSpore | ❌ 勿用 | 说明 |
 |---------|------------------|--------|------|
-| `nn.Linear(in, out, bias=True)` | `mint.nn.Linear(in, out, bias=True)` | `mint.nn.Linear(..., has_bias=True)` | 两接口均为 **bias**，转换时保持参数名即可 |
+| `nn.Linear(in, out, bias=True)` | `mint.nn.Linear(in, out, bias=True)` | `nn.Dense(..., has_bias=True)` | 用 `mint.nn.Linear` 且参数为 **bias** |
+| `torch.cat/torch.matmul` 等 | `mint.cat`、`mint.matmul` 等 | `ops.cat`、`ops.matmul` 等 | 张量操作用 **mint**，勿用 **ops** |
 | `torch.cat(tensors, dim=1)` | `mint.cat(tensors, dim=1)` | `mint.concat` 或 `mint.cat(..., axis=1)` | 用 **cat** 且优先位置参数 |
 | `torch.softmax(x, dim=-1)` | `mint.softmax(x, dim=-1)` | `mint.softmax(x, axis=-1)` | 优先**位置参数**，keyword 可能报错 |
 | `torch.zeros(1, 32, 768)` | `mint.zeros((1, 32, 768))` | `mint.zeros(1, 32, 768)` | 接收 **tuple**，非多参数 |
 | `tensor.astype(torch.int64)` | `tensor.astype(mindspore.int32)` 或 `mindspore.int64` | `tensor.astype(mint.int64)` | dtype 从 **mindspore** 取，`mint` 无 int64 等 dtype |
 
-**检查命令**：`rg "mint\.(concat|softmax.*axis=|zeros\([^(]|int64)" target/`；`rg "has_bias" mindspore_code/`（误写 has_bias 会报错，应统一用 bias；mint.int64 不存在，用 mindspore.int32/int64）
+**检查命令**：`rg "mint\.(concat|softmax.*axis=|zeros\([^(]|int64)" mindspore_code/`；`rg "has_bias|nn\.Dense" mindspore_code/`；`rg "ops\.(cat|matmul|softmax)" mindspore_code/`（应为空）
 
 ---
 

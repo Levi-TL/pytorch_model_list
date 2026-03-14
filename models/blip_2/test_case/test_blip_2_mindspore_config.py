@@ -1,10 +1,12 @@
 # Copyright 2023 The HuggingFace Inc. team. All rights reserved.
-# BLIP-2 MindSpore 侧配置校验（与 test_blip_2_config.py 对应，不依赖 MindSpore 运行时）
+# BLIP-2 MindSpore 侧配置校验（与 test_blip_2_config.py 对应）
 
 import sys
 import os
 
 import pytest
+
+pytestmark = pytest.mark.mindspore
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

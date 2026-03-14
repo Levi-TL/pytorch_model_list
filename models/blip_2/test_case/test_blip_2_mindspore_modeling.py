@@ -5,6 +5,8 @@ import os
 
 import pytest
 
+pytestmark = pytest.mark.mindspore
+
 mindspore = pytest.importorskip("mindspore")
 mint = pytest.importorskip("mindspore.mint")
 

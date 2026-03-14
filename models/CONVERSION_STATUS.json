@@ -1,0 +1,93 @@
+{
+  "_schema": {
+    "description": "转换进度追踪，由 LLM 在每次完成/失败后更新",
+    "model_status": "pending | in_progress | done | skipped | failed",
+    "source_path": "transformers 源路径",
+    "output_path": "models/<model>/ 输出路径"
+  },
+  "_meta": {
+    "queue_file": "CONVERSION_QUEUE.txt",
+    "skill": "pytorch-mindspore-conversion",
+    "updated_at": "2025-03-12"
+  },
+  "blip_2": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/blip_2",
+    "output_path": "models/blip_2",
+    "note": "已完成转换与验证",
+    "completed_at": "2025-03-12"
+  },
+  "afmoe": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/afmoe",
+    "output_path": "models/afmoe",
+    "completed_at": "2025-03-12"
+  },
+  "aimv2": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/aimv2",
+    "output_path": "models/aimv2",
+    "completed_at": "2025-03-12"
+  },
+  "albert": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/albert",
+    "output_path": "models/albert",
+    "completed_at": "2025-03-12"
+  },
+  "align": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/align",
+    "output_path": "models/align",
+    "completed_at": "2025-03-12"
+  },
+  "altclip": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/altclip",
+    "output_path": "models/altclip",
+    "completed_at": "2025-03-12"
+  },
+  "apertus": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/apertus",
+    "output_path": "models/apertus",
+    "completed_at": "2025-03-12"
+  },
+  "arcee": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/arcee",
+    "output_path": "models/arcee",
+    "completed_at": "2025-03-12"
+  },
+  "aria": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/aria",
+    "output_path": "models/aria",
+    "completed_at": "2025-03-12"
+  },
+  "audio_spectrogram_transformer": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/audio_spectrogram_transformer",
+    "output_path": "models/audio_spectrogram_transformer",
+    "completed_at": "2025-03-12"
+  },
+  "bart": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bart",
+    "output_path": "models/bart",
+    "completed_at": "2025-03-12"
+  },
+  "bert": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bert",
+    "output_path": "models/bert",
+    "completed_at": "2025-03-12"
+  },
+  "beit": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/beit",
+    "output_path": "models/beit",
+    "note": "ViT-style vision, 5 steps done, all tests pass",
+    "completed_at": "2025-03-13"
+  }
+}
