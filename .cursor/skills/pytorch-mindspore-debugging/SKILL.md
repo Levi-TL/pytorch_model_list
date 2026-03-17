@@ -288,6 +288,336 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model, verbose=False):
 
 ---
 
+## 功能执行异常的调试流程
+
+当测试出现**崩溃、报错、异常输出**（而非数值差异）时的排查方法。
+
+### 异常类型分类
+
+| 异常类型 | 示例 | 排查方向 |
+|---------|------|---------|
+| **类型错误** | `TypeError: unsupported operand type` | 类型转换/注解 |
+| **形状错误** | `ValueError: shape mismatch` | 维度/广播规则 |
+| **属性错误** | `AttributeError: 'XXX' has no attribute` | API 名/模块映射 |
+| **运行时崩溃** | `Segmentation fault`, `Aborted` | 内存/边界/算子限制 |
+| **空值/None** | 输出为 `None` 或全零 | 初始化/路径覆盖 |
+
+---
+
+### 异常调试流程
+
+```
+异常发生
+    ↓
+Step 1: 记录完整错误栈
+    ↓
+Step 2: 定位最小复现代码
+    ↓
+Step 3: 对比 PyTorch 执行结果
+    ↓
+Step 4: 判定问题类型
+    ↓
+修复: 转换代码 / 测试框架 / 记录 MindSpore Bug
+```
+
+---
+
+### Step 1: 记录完整错误信息
+
+**收集信息**:
+```python
+import traceback
+
+try:
+    # 你的测试代码
+    ms_output = ms_model(ms_input)
+except Exception as e:
+    print(f"异常类型: {type(e).__name__}")
+    print(f"异常消息: {e}")
+    print("\n完整堆栈:")
+    traceback.print_exc()
+    
+    # 记录关键信息
+    print(f"\n输入信息:")
+    print(f"  shape: {ms_input.shape}")
+    print(f"  dtype: {ms_input.dtype}")
+    print(f"  device: {getattr(ms_input, 'device', 'N/A')}")
+```
+
+**关键信息提取**:
+- 异常类型（TypeError/ValueError/RuntimeError）
+- 错误发生的文件和行号
+- 输入张量的形状、类型
+- 相关参数的取值
+
+---
+
+### Step 2: 定位最小复现代码
+
+**目标**: 剥离到最简代码仍能复现问题
+
+```python
+# 最小复现模板
+def minimal_reproduction():
+    """剥离模型结构，定位问题算子"""
+    
+    # 1. 构造最小输入
+    x = mindspore.Tensor(np.random.randn(2, 16, 64).astype(np.float32))
+    
+    # 2. 测试单个算子
+    try:
+        # 测试 suspect 算子
+        out = mindspore.ops.Softmax(axis=-1)(x)
+        print(f"✅ Softmax 通过: {out.shape}")
+    except Exception as e:
+        print(f"❌ Softmax 失败: {e}")
+    
+    # 3. 测试层
+    try:
+        ln = mindspore.nn.LayerNorm((64,))
+        out = ln(x)
+        print(f"✅ LayerNorm 通过: {out.shape}")
+    except Exception as e:
+        print(f"❌ LayerNorm 失败: {e}")
+```
+
+**二分法定位**:
+```python
+# 在完整模型中使用二分法
+def bisect_debug(model, input_tensor):
+    """二分法定位问题层"""
+    x = input_tensor
+    
+    # 逐层前向，找到失败的层
+    for i, layer in enumerate(model.layers):
+        try:
+            x = layer(x)
+            print(f"Layer {i}: ✅ {type(layer).__name__}")
+        except Exception as e:
+            print(f"Layer {i}: ❌ {type(layer).__name__} - {e}")
+            return i, x  # 返回失败层和上一层的输出
+    
+    return -1, x  # 全部通过
+```
+
+---
+
+### Step 3: 对比 PyTorch 执行
+
+**控制变量对比**:
+```python
+def compare_execution():
+    """相同输入，对比执行过程"""
+    
+    # 构造相同输入
+    x_np = np.random.randn(2, 16, 64).astype(np.float32)
+    
+    # PyTorch 执行
+    x_pt = torch.tensor(x_np)
+    try:
+        model_pt = torch.nn.LayerNorm(64)
+        out_pt = model_pt(x_pt)
+        pt_status = f"✅ 输出 shape: {out_pt.shape}"
+    except Exception as e:
+        pt_status = f"❌ {type(e).__name__}: {e}"
+    
+    # MindSpore 执行
+    x_ms = mindspore.Tensor(x_np)
+    try:
+        model_ms = mindspore.nn.LayerNorm((64,))
+        out_ms = model_ms(x_ms)
+        ms_status = f"✅ 输出 shape: {out_ms.shape}"
+    except Exception as e:
+        ms_status = f"❌ {type(e).__name__}: {e}"
+    
+    print(f"PyTorch:   {pt_status}")
+    print(f"MindSpore: {ms_status}")
+    
+    # 判定
+    if "✅" in pt_status and "❌" in ms_status:
+        print("\n🔴 MindSpore 单算子异常 - 可能是框架 Bug")
+    elif "❌" in pt_status and "❌" in ms_status:
+        print("\n🟡 两端都异常 - 检查输入或用法")
+    elif "✅" in pt_status and "✅" in ms_status:
+        print("\n🟢 单算子都通过 - 问题在组合逻辑")
+```
+
+---
+
+### Step 4: 判定问题类型
+
+#### 转换代码问题（修复 `mindspore_code/`）
+
+**特征**:
+- ❌ API 调用方式错误（如参数名、参数顺序）
+- ❌ 类型/形状不匹配，但 PyTorch 能运行
+- ❌ 使用了 MindSpore 不支持的 PyTorch 特性
+
+**示例**:
+```python
+# PyTorch
+torch.nn.functional.softmax(x, dim=-1)
+
+# 错误转换
+mindspore.ops.Softmax(dim=-1)(x)  # ❌ MindSpore 使用 axis 而非 dim
+
+# 正确转换  
+mindspore.ops.Softmax(axis=-1)(x)  # ✅
+```
+
+**修复**: 更新 `mindspore_code/` 中的对应文件
+
+---
+
+#### 测试框架问题（修复测试代码）
+
+**特征**:
+- ❌ 输入数据类型不一致（如 `float64` vs `float32`）
+- ❌ 输入形状不匹配（如 `(2, 16)` vs `(2, 16, 1)`）
+- ❌ 缺少必要的预处理/后处理
+
+**示例**:
+```python
+# 错误：类型不匹配
+pt_input = torch.randn(2, 16)  # float32
+ms_input = mindspore.Tensor(pt_input.numpy().astype(np.float64))  # ❌ float64
+
+# 正确：保持类型一致
+ms_input = mindspore.Tensor(pt_input.numpy())  # ✅ float32
+```
+
+**修复**: 更新测试文件中的输入构造逻辑
+
+---
+
+#### MindSpore Bug（记录到 `issue_list.md`）
+
+**特征**:
+- ✅ 最小复现代码证明相同输入/操作下 MindSpore 异常
+- ✅ PyTorch 能正常执行，MindSpore 崩溃/报错
+- ✅ 排除输入、用法、环境问题
+
+**示例**:
+```python
+# 特定形状导致 MindSpore 崩溃
+x = mindspore.Tensor(np.zeros((1, 65536)))  # 大尺寸
+try:
+    out = mindspore.ops.Softmax(axis=-1)(x)
+except Exception as e:
+    print(f"MindSpore 异常: {e}")  # 记录此问题
+    # PyTorch 相同操作正常
+```
+
+**记录**:
+```markdown
+## Issue #XXX: [算子名] 在 [特定条件] 下异常
+
+**状态**: 确认 ✅
+
+**组件**: `mindspore.ops.[OpName]` / `mindspore.nn.[LayerName]`
+
+**异常**: `[异常类型]: [异常消息]`
+
+**复现条件**:
+- 输入形状: [shape]
+- 数据类型: [dtype]
+- 特定参数: [param=value]
+
+**复现代码**: `issue_repro_examples/issue_XXX_[op]_crash.py`
+
+**PyTorch 对比**: ✅ PyTorch 正常执行
+
+**MindSpore Issue**: [链接]
+```
+
+---
+
+## 异常调试速查表
+
+| 异常 | 可能原因 | 排查方法 |
+|-----|---------|---------|
+| `TypeError: unsupported operand` | 类型不匹配 | 检查 `dtype`, 添加 `.astype(np.float32)` |
+| `ValueError: shape mismatch` | 维度不一致 | 打印 `x.shape`, 检查 `reshape`/`transpose` |
+| `AttributeError: module has no attribute` | API 名错误 | 查 MindSpore 文档，修正 API 名 |
+| `RuntimeError: out of memory` | 内存溢出 | 减 batch_size，或检查内存泄漏 |
+| `Segmentation fault` | 底层崩溃 | 尝试不同输入大小，定位边界条件 |
+| 输出全 `nan`/`inf` | 数值溢出 | 检查 `dtype`, 使用 `float64` 测试 |
+| 输出维度与预期不符 | 广播/维度处理差异 | 对比 PyTorch 逐层输出形状 |
+| 执行卡住/超时 | 无限循环/算子阻塞 | 检查 `while` 循环条件，或算子限制 |
+
+---
+
+## 完整调试脚本模板
+
+```python
+#!/usr/bin/env python3
+"""
+功能异常调试脚本模板
+用法: 复制后填入你的模型/算子信息
+"""
+
+import numpy as np
+import torch
+import mindspore
+import traceback
+
+
+def debug_step_by_step():
+    """逐步调试，定位异常"""
+    print("=" * 60)
+    print("功能异常调试")
+    print("=" * 60)
+    
+    # 1. 构造输入
+    print("\n【1. 输入检查】")
+    x_np = np.random.randn(2, 16, 64).astype(np.float32)
+    x_pt = torch.tensor(x_np)
+    x_ms = mindspore.Tensor(x_np)
+    print(f"NumPy: {x_np.shape}, {x_np.dtype}")
+    print(f"PyTorch: {x_pt.shape}, {x_pt.dtype}")
+    print(f"MindSpore: {x_ms.shape}, {x_ms.dtype}")
+    
+    # 2. 测试单层
+    print("\n【2. 单层测试】")
+    try:
+        model_pt = torch.nn.LayerNorm(64)
+        out_pt = model_pt(x_pt)
+        print(f"PyTorch: ✅ shape={out_pt.shape}")
+    except Exception as e:
+        print(f"PyTorch: ❌ {e}")
+        traceback.print_exc()
+    
+    try:
+        model_ms = mindspore.nn.LayerNorm((64,))
+        out_ms = model_ms(x_ms)
+        print(f"MindSpore: ✅ shape={out_ms.shape}")
+    except Exception as e:
+        print(f"MindSpore: ❌ {e}")
+        traceback.print_exc()
+        return  # 终止，需要修复
+    
+    # 3. 对比输出
+    print("\n【3. 数值对比】")
+    try:
+        diff = np.max(np.abs(out_pt.detach().numpy() - out_ms.asnumpy()))
+        print(f"Max diff: {diff:.6e}")
+        if diff > 1e-3:
+            print("⚠️  差异较大，继续排查")
+    except Exception as e:
+        print(f"对比失败: {e}")
+    
+    print("\n【建议】")
+    print("- 如果 MindSpore 异常，检查 API 名和参数")
+    print("- 如果差异大，检查权重复制和命名映射")
+    print("- 如果都通过，继续测试完整模型")
+
+
+if __name__ == "__main__":
+    debug_step_by_step()
+```
+
+---
+
 ## 常见模式速查表
 
 | 症状 | 可能原因 | 排查方法 |
@@ -297,6 +627,10 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model, verbose=False):
 | 特定形状失败 | 边界处理差异 | 测试不同输入尺寸 |
 | 随机性不可控 | 种子设置问题 | 固定种子后多次运行对比 |
 | 数值不稳定 (inf/nan) | 精度/初始化问题 | 检查中间层输出分布 |
+| `AttributeError` | API 名映射错误 | 查 MindSpore API 文档 |
+| `TypeError` | 类型不匹配 | 检查 `dtype`, 使用 `float32` |
+| `ValueError: shape` | 维度处理差异 | 对比 PyTorch 输出形状 |
+| 运行时崩溃 | 算子限制/内存 | 尝试小输入，检查资源使用 |
 
 ---
 
@@ -304,4 +638,5 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model, verbose=False):
 
 - `docs/MINDSPORE_BUG_DISCOVERY_GUIDE.md` - 完整的 Bug 发现指南
 - `issue_repro_examples/TEMPLATE_issue_reproduction.py` - 复现脚本模板
-- `models/align/test_case/debug_alignment.py` - 实际排查示例
+- `models/align/test_case/debug_alignment.py` - 数值差异排查示例
+- MindSpore API 文档: https://www.mindspore.cn/docs
