@@ -237,97 +237,23 @@ Max diff: 4.567890e-02  # ❌ 超过阈值 1e-3
 
 ---
 
-## Issue #002: ALIGN AlignModel image_embeds/logits 数值差异
+## Issue 记录说明
 
-**状态**: 已修复 ✅ / 非 MindSpore Bug ❌
+### 何时记录到 issue_list.md
 
-**组件**: 测试框架 - 权重复制函数 `copy_weights_from_pytorch_to_mindspore()`
+仅当问题**确认属于 MindSpore 框架本身**时才记录：
+- ✅ 单算子测试验证存在精度/行为差异
+- ✅ 排除权重复制、转换代码、输入数据等问题
+- ✅ 有最小复现脚本证明是框架问题
 
----
+### 不记录的情况
 
-### 1. 原始用例（失败场景）
-
-**测试文件**: `models/align/test_case/test_pytorch_mindspore_consistency.py::TestAlignModelConsistency`
-
-**运行命令**:
-```bash
-pytest models/align/test_case/test_pytorch_mindspore_consistency.py::TestAlignModelConsistency -v
-```
-
-**失败信息**:
-```
-Max diff: 0.016181, Mean diff: 0.014723
-AssertionError: Tensor values differ (rtol=0.01, atol=0.01): AlignModel logits_per_image
-```
+以下问题**不记录**在 issue_list.md，应在测试代码或转换代码中修复：
+- ❌ 权重复制不完整（测试框架问题）
+- ❌ 命名映射错误（测试框架问题）
+- ❌ 输入数据不一致（测试代码问题）
+- ❌ 转换代码错误（转换实现问题）
 
 ---
 
-### 2. 报错信息/差异分析
-
-**权重复制状态**:
-- 完整 AlignModel: 1124/1234 参数复制成功 (91%)
-- **缺失参数**: 110 个 `squeeze_excite` 层权重
-
-**子组件单独测试**:
-| 组件 | 复制率 | 最大差异 | 状态 |
-|------|--------|----------|------|
-| AlignVisionModel | 91% | 3.35e-12 | ✅ |
-| AlignTextModel | 100% | 9.54e-07 | ✅ |
-
-**完整模型各输出**:
-| 输出 | 最大差异 | 状态 |
-|------|----------|------|
-| text_embeds | 7.45e-08 | ✅ |
-| **image_embeds** | **3.57e-02** | ❌ |
-| **logits** | **1.56e-02** | ❌ |
-
----
-
-### 3. 拆解细化后的用例
-
-**排查脚本**: `models/align/test_case/debug_alignment.py`
-
-**关键发现**:
-- 子组件单独测试**完全通过**
-- 完整模型中 **image_embeds** 差异 3.57%
-- 基础矩阵操作测试通过
-
-**问题根源**:
-- **非 MindSpore Bug**，是权重复制函数的**命名映射不完整**
-- PyTorch: `squeeze_excite.expand.weight`
-- MindSpore: 命名不同导致无法匹配
-
-**缺失参数示例**:
-```
-vision_model.encoder.blocks.0.squeeze_excite.expand.weight
-vision_model.encoder.blocks.0.squeeze_excite.expand.bias
-... (共 110 个)
-```
-
----
-
-### 4. 其他信息
-
-**是否 MindSpore Bug**: ❌ **否**
-
-**根因**: 权重复制函数命名映射不完整
-- PyTorch: `squeeze_excite.expand.weight`
-- MindSpore: `squeeze_excite.expand_conv.weight`
-- 差异: `expand` vs `expand_conv`
-
-**修复详情**:
-```python
-# 在 copy_weights_from_pytorch_to_mindspore() 中添加关键映射
-candidates.append(
-    pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.")
-)
-```
-
-**修复结果**:
-- 权重复制率: 91% (1124/1234) -> 100% (86/86)
-- AlignModel 一致性测试: ❌ -> ✅ 通过
-- 精度: logits 差异 1.6% -> < 1%
-
-**提交**: `70216f4`
-
-**参考**: `models/align/test_case/debug_alignment.py`
+**参考**: [MindSpore Bug 发现与诊断指南](docs/MINDSPORE_BUG_DISCOVERY_GUIDE.md)
