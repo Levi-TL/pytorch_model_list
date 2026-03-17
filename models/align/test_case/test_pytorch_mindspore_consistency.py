@@ -41,11 +41,14 @@ def set_torch_seed(seed: int = RANDOM_SEED):
     torch.backends.cudnn.benchmark = False
 
 
-def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model):
+def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model, verbose=False):
     """Copy weights from PyTorch model to MindSpore model.
 
     This ensures both models have identical initial weights.
     Names are mapped from PyTorch format (e.g., 'encoder.layers.0') to MindSpore format.
+
+    Args:
+        verbose: If True, print detailed copy progress
 
     Returns:
         tuple: (copied_count, missing_names)
@@ -70,6 +73,9 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model):
         except Exception:
             pass
 
+    if verbose:
+        print(f"  PyTorch params: {len(pt_state_dict)}, MindSpore params: {len(ms_params)}")
+
     # Try to copy each parameter
     copied = 0
     missing = []
@@ -79,11 +85,25 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model):
 
         # Try multiple name formats
         name_candidates = [
-            pt_name,                                               # Original
-            pt_name.replace(".", "_"),                            # Underscore
+            pt_name,                                               # Original: encoder.layer.0.weight
+            pt_name.replace(".", "_"),                            # Underscore: encoder_layer_0_weight
             pt_name.replace("embeddings.", "").replace(".", "_"),  # No embeddings prefix
             pt_name.replace("encoder.layers.", "encoder_").replace(".", "_"),
             pt_name.replace("encoder.layer.", "encoder_").replace(".", "_"),
+            # Handle vision_model/text_model prefix
+            pt_name.replace("vision_model.", "vision_").replace(".", "_"),
+            pt_name.replace("text_model.", "text_").replace(".", "_"),
+            # ALIGN specific: squeeze_excite layers - CRITICAL FIX
+            # PyTorch: squeeze_excite.expand.weight -> MindSpore: squeeze_excite.expand_conv.weight
+            pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv."),
+            pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.").replace(".", "_"),
+            pt_name.replace("squeeze_excite.reduce.", "squeeze_excite.reduce.").replace(".", "_"),
+            # For vision_model/text_model prefixed parameters in full AlignModel
+            pt_name.replace("vision_model.encoder.blocks.", "vision_model.encoder.blocks.").replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.").replace(".", "_"),
+            pt_name.replace("text_model.encoder.layer.", "text_model.encoder.layer.").replace(".", "_"),
+            # Additional variations
+            pt_name.replace("squeeze_excite.", "squeeze_excite_").replace(".", "_"),
+            pt_name.replace("encoder.blocks.", "encoder_blocks_").replace("squeeze_excite.", "squeeze_excite_").replace(".", "_"),
         ]
 
         found = False
@@ -93,12 +113,21 @@ def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model):
                     ms_params[ms_name].set_data(mindspore.Tensor(pt_numpy))
                     copied += 1
                     found = True
+                    if verbose and copied <= 5:  # Show first 5
+                        print(f"    ✓ {pt_name} -> {ms_name}")
                     break
-                except Exception:
+                except Exception as e:
+                    if verbose:
+                        print(f"    ✗ {pt_name} -> {ms_name}: {e}")
                     continue
 
         if not found:
             missing.append(pt_name)
+            if verbose and len(missing) <= 5:  # Show first 5 missing
+                print(f"    ✗ Missing: {pt_name}")
+
+    if verbose:
+        print(f"  Result: {copied}/{len(pt_state_dict)} copied, {len(missing)} missing")
 
     return copied, missing
 
@@ -325,11 +354,17 @@ class TestAlignModelConsistency:
         # Step 2: Create MindSpore model
         ms_model = ms_modeling.AlignModel(ms_config)
 
-        # Step 3: Copy weights from PyTorch to MindSpore
-        copied, missing = copy_weights_from_pytorch_to_mindspore(pt_model, ms_model)
+        # Step 3: Copy weights from PyTorch to MindSpore (with verbose output for debugging)
+        copied, missing = copy_weights_from_pytorch_to_mindspore(pt_model, ms_model, verbose=True)
 
         if copied == 0:
             pytest.skip(f"Weight copy failed (0/{len(pt_model.state_dict())} copied).")
+        elif len(missing) > 0:
+            print(f"\n  ⚠️  Warning: {len(missing)} parameters not copied:")
+            for m in missing[:10]:  # Show first 10
+                print(f"    - {m}")
+            if len(missing) > 10:
+                print(f"    ... and {len(missing) - 10} more")
 
         # Step 4: Create matching inputs in PyTorch
         batch_size = 2

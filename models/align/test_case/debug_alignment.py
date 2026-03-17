@@ -30,7 +30,7 @@ ATOL = 1e-2
 
 
 def copy_weights(pt_model, ms_model):
-    """复制权重"""
+    """复制权重（修复版：支持 squeeze_excite.expand_conv 命名）"""
     pt_state = pt_model.state_dict()
     ms_params = {}
     for param in ms_model.get_parameters():
@@ -44,6 +44,14 @@ def copy_weights(pt_model, ms_model):
             pt_name,
             pt_name.replace(".", "_"),
             pt_name.replace("text_model.", "text_").replace("vision_model.", "vision_").replace(".", "_"),
+            # CRITICAL FIX: ALIGN squeeze_excite naming mismatch
+            # PyTorch: squeeze_excite.expand.weight -> MindSpore: squeeze_excite.expand_conv.weight
+            pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv."),
+            pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.").replace(".", "_"),
+            pt_name.replace("squeeze_excite.reduce.", "squeeze_excite.reduce.").replace(".", "_"),
+            # For full AlignModel with vision_model/text_model prefixes
+            pt_name.replace("vision_model.", "vision_model.").replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.").replace(".", "_"),
+            pt_name.replace("text_model.", "text_model.").replace(".", "_"),
         ]
         found = False
         for ms_name in candidates:
@@ -265,12 +273,74 @@ def test_matrix_ops():
     print(f"  Softmax:  max_diff={max_diff_softmax:.6e}")
 
 
+def debug_parameter_names():
+    """Debug: Print all parameter names to understand naming mismatch"""
+    print("\n" + "=" * 70)
+    print("【调试】PyTorch vs MindSpore 参数名对比")
+    print("=" * 70)
+    
+    # Create a simple config
+    pt_vision_config = PTAlignVisionConfig(
+        hidden_size=128,
+        num_hidden_layers=1,  # Just 1 block for simplicity
+        intermediate_size=256,
+        image_size=112,
+        patch_size=14,
+    )
+    
+    pt_model = pt_modeling.AlignVisionModel(pt_vision_config)
+    ms_model = ms_modeling.AlignVisionModel(ms_modeling.AlignVisionConfig(
+        hidden_size=128,
+        num_hidden_layers=1,
+        intermediate_size=256,
+        image_size=112,
+        patch_size=14,
+    ))
+    
+    # Get PyTorch names
+    pt_names = list(pt_model.state_dict().keys())
+    
+    # Get MindSpore names
+    ms_names = [p.name for p in ms_model.get_parameters()]
+    
+    print(f"\nPyTorch params ({len(pt_names)} total):")
+    for name in pt_names:
+        if 'squeeze' in name.lower():
+            print(f"  📌 {name}")
+    
+    print(f"\nMindSpore params ({len(ms_names)} total):")
+    for name in ms_names:
+        if 'squeeze' in name.lower() or 'se_' in name.lower():
+            print(f"  📌 {name}")
+    
+    # Check if any naming pattern matches
+    print(f"\n【命名匹配测试】")
+    test_pt_name = 'encoder.blocks.0.squeeze_excite.expand.weight'
+    print(f"PyTorch name: {test_pt_name}")
+    
+    candidates = [
+        test_pt_name,
+        test_pt_name.replace(".", "_"),
+        test_pt_name.replace("squeeze_excite.", "squeeze_excite_").replace(".", "_"),
+        test_pt_name.replace("encoder.blocks.", "encoder_blocks_").replace("squeeze_excite.", "squeeze_excite_").replace(".", "_"),
+        'encoder_blocks_0_squeeze_excite_expand_weight',
+        'vision_encoder_blocks_0_squeeze_excite_expand_weight',
+    ]
+    
+    for c in candidates:
+        match = "✅" if c in ms_names else "❌"
+        print(f"  {match} {c}")
+
+
 def main():
     print("=" * 70)
     print("Issue #002: ALIGN AlignModel 逐层排查报告")
     print("=" * 70)
     print(f"\n容差阈值: rtol={RTOL}, atol={ATOL}")
     print("标记说明: ✅ < 1e-3 | ⚠️ < 1e-2 | ❌ >= 1e-2")
+    
+    # First debug parameter names
+    debug_parameter_names()
     
     vision_diff = test_align_vision()
     text_diff = test_align_text()
