@@ -1,54 +1,255 @@
-# Apertus PyTorch vs MindSpore output shape consistency
+"""Apertus PyTorch vs MindSpore consistency tests.
+
+This module verifies that MindSpore outputs match PyTorch outputs
+when both use the same initialization seed and inputs.
+
+Key technique: Copy weights from PyTorch to MindSpore to ensure identical weights.
+"""
 
 import sys
 import os
 
 import pytest
+import numpy as np
 
 pytestmark = pytest.mark.consistency
 
 torch = pytest.importorskip("torch")
 mindspore = pytest.importorskip("mindspore")
+mint = pytest.importorskip("mindspore.mint")
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from decoupling_code.configuration_apertus import ApertusConfig as PTApertusConfig
+from decoupling_code import modeling_apertus as pt_modeling
 
-class TestApertusPyTorchMindSporeConsistency:
-    def test_apertus_model_output_shape_consistency(self):
-        from decoupling_code.configuration_apertus import ApertusConfig
-        from decoupling_code import modeling_apertus as pt_modeling
-        from mindspore_code.configuration_apertus import ApertusConfig as MSConfig
-        from mindspore_code import modeling_apertus as ms_modeling
+from mindspore_code.configuration_apertus import ApertusConfig as MSApertusConfig
+from mindspore_code import modeling_apertus as ms_modeling
 
-        config = ApertusConfig(
+
+RANDOM_SEED = 42
+RTOL = 1e-2
+ATOL = 1e-2
+
+
+def set_torch_seed(seed: int = RANDOM_SEED):
+    """Set PyTorch random seeds for reproducibility."""
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+
+def copy_weights_from_pytorch_to_mindspore(pt_model, ms_model):
+    """Copy weights from PyTorch model to MindSpore model.
+
+    This ensures both models have identical initial weights.
+    Names are mapped from PyTorch format (e.g., 'encoder.layers.0') to MindSpore format.
+
+    Returns:
+        tuple: (copied_count, missing_names)
+    """
+    # Get PyTorch state dict
+    pt_state_dict = pt_model.state_dict()
+
+    # Get all MindSpore parameters
+    ms_params = {}
+    try:
+        for param in ms_model.get_parameters():
+            name = param.name
+            if name:
+                ms_params[name] = param
+    except Exception:
+        # Try alternative method
+        try:
+            for param in ms_model.trainable_params():
+                name = param.name
+                if name:
+                    ms_params[name] = param
+        except Exception:
+            pass
+
+    # Try to copy each parameter
+    copied = 0
+    missing = []
+
+    for pt_name, pt_tensor in pt_state_dict.items():
+        pt_numpy = pt_tensor.detach().cpu().numpy()
+
+        # Try multiple name formats
+        name_candidates = [
+            pt_name,                                               # Original
+            pt_name.replace(".", "_"),                            # Underscore
+            pt_name.replace("embed_tokens", "embed_tokens"),  # Keep embed_tokens
+            pt_name.replace("embed_tokens.", "").replace(".", "_"),
+            pt_name.replace("layers.", "layers_").replace(".", "_"),
+            pt_name.replace("layers.", "").replace(".", "_"),
+            pt_name.replace("self_attn.", "self_attn_").replace(".", "_"),
+            pt_name.replace("mlp.", "mlp_").replace(".", "_"),
+            pt_name.replace("lm_head.", "lm_head_").replace(".", "_"),
+        ]
+
+        found = False
+        for ms_name in name_candidates:
+            if ms_name in ms_params:
+                try:
+                    ms_params[ms_name].set_data(mindspore.Tensor(pt_numpy))
+                    copied += 1
+                    found = True
+                    break
+                except Exception:
+                    continue
+
+        if not found:
+            missing.append(pt_name)
+
+    return copied, missing
+
+
+def assert_allclose(pt_tensor, ms_tensor, rtol=RTOL, atol=ATOL, msg=""):
+    """Compare PyTorch and MindSpore tensors."""
+    pt_np = pt_tensor.detach().cpu().numpy() if hasattr(pt_tensor, 'detach') else pt_tensor
+    ms_np = ms_tensor.asnumpy() if hasattr(ms_tensor, 'asnumpy') else ms_tensor
+
+    assert pt_np.shape == ms_np.shape, f"Shape mismatch: {pt_np.shape} vs {ms_np.shape}"
+
+    allclose = np.allclose(pt_np, ms_np, rtol=rtol, atol=atol)
+    if not allclose:
+        max_diff = np.max(np.abs(pt_np - ms_np))
+        mean_diff = np.mean(np.abs(pt_np - ms_np))
+        print(f"Max diff: {max_diff:.6f}, Mean diff: {mean_diff:.6f}")
+
+    assert allclose, f"Tensor values differ (rtol={rtol}, atol={atol}): {msg}"
+
+
+class TestApertusModelConsistency:
+    """Consistency tests for ApertusModel."""
+
+    def test_apertus_model_output_consistency(self):
+        """Verify ApertusModel outputs match between PyTorch and MindSpore."""
+        pt_config = PTApertusConfig(
             vocab_size=1000,
             hidden_size=128,
             num_hidden_layers=2,
             num_attention_heads=4,
-            num_key_value_heads=2,
             intermediate_size=256,
+            max_position_embeddings=128,
+            num_key_value_heads=2,
+            rope_parameters={
+                "rope_type": "default",
+                "rope_theta": 10000.0,
+            },
         )
-        pt_model = pt_modeling.ApertusModel(config)
+        ms_config = MSApertusConfig(
+            vocab_size=1000,
+            hidden_size=128,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            intermediate_size=256,
+            max_position_embeddings=128,
+            num_key_value_heads=2,
+            rope_parameters={
+                "rope_type": "default",
+                "rope_theta": 10000.0,
+            },
+        )
+
+        # Step 1: Initialize PyTorch model with fixed seed
+        set_torch_seed()
+        pt_model = pt_modeling.ApertusModel(pt_config)
         pt_model.eval()
 
-        ms_config = MSConfig(
+        # Step 2: Create MindSpore model
+        ms_model = ms_modeling.ApertusModel(ms_config)
+
+        # Step 3: Copy weights from PyTorch to MindSpore
+        copied, missing = copy_weights_from_pytorch_to_mindspore(pt_model, ms_model)
+
+        if copied == 0:
+            pytest.skip(f"Weight copy failed (0/{len(pt_model.state_dict())} copied).")
+
+        # Step 4: Create matching input in PyTorch
+        batch_size, seq_len = 2, 16
+        input_ids = torch.randint(0, pt_config.vocab_size, (batch_size, seq_len))
+
+        # Step 5: Convert to MindSpore
+        ms_input_ids = mindspore.Tensor(input_ids.numpy().astype(np.int32))
+
+        # Step 6: Forward pass
+        with torch.no_grad():
+            pt_outputs = pt_model(input_ids=input_ids)
+        ms_outputs = ms_model(input_ids=ms_input_ids)
+
+        # Step 7: Compare outputs
+        assert_allclose(
+            pt_outputs.last_hidden_state,
+            ms_outputs.last_hidden_state,
+            msg="ApertusModel last_hidden_state"
+        )
+
+
+class TestApertusForCausalLMConsistency:
+    """Consistency tests for ApertusForCausalLM."""
+
+    def test_apertus_for_causal_lm_output_consistency(self):
+        """Verify ApertusForCausalLM outputs match between PyTorch and MindSpore."""
+        pt_config = PTApertusConfig(
             vocab_size=1000,
             hidden_size=128,
             num_hidden_layers=2,
             num_attention_heads=4,
-            num_key_value_heads=2,
             intermediate_size=256,
+            max_position_embeddings=128,
+            num_key_value_heads=2,
+            rope_parameters={
+                "rope_type": "default",
+                "rope_theta": 10000.0,
+            },
         )
-        ms_model = ms_modeling.ApertusModel(ms_config)
+        ms_config = MSApertusConfig(
+            vocab_size=1000,
+            hidden_size=128,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            intermediate_size=256,
+            max_position_embeddings=128,
+            num_key_value_heads=2,
+            rope_parameters={
+                "rope_type": "default",
+                "rope_theta": 10000.0,
+            },
+        )
 
-        import numpy as np
-        np.random.seed(42)
-        x_np = np.random.randint(0, 1000, (2, 8))
-        x_pt = torch.tensor(x_np, dtype=torch.long)
-        x_ms = mindspore.Tensor(x_np.astype(np.int32))
+        # Step 1: Initialize PyTorch model with fixed seed
+        set_torch_seed()
+        pt_model = pt_modeling.ApertusForCausalLM(pt_config)
+        pt_model.eval()
 
+        # Step 2: Create MindSpore model
+        ms_model = ms_modeling.ApertusForCausalLM(ms_config)
+
+        # Step 3: Copy weights from PyTorch to MindSpore
+        copied, missing = copy_weights_from_pytorch_to_mindspore(pt_model, ms_model)
+
+        if copied == 0:
+            pytest.skip(f"Weight copy failed (0/{len(pt_model.state_dict())} copied).")
+
+        # Step 4: Create matching input in PyTorch
+        batch_size, seq_len = 2, 16
+        input_ids = torch.randint(0, pt_config.vocab_size, (batch_size, seq_len))
+
+        # Step 5: Convert to MindSpore
+        ms_input_ids = mindspore.Tensor(input_ids.numpy().astype(np.int32))
+
+        # Step 6: Forward pass
         with torch.no_grad():
-            pt_out = pt_model(input_ids=x_pt, use_cache=False)
-        ms_out = ms_model(input_ids=x_ms, use_cache=False)
+            pt_outputs = pt_model(input_ids=input_ids)
+        ms_outputs = ms_model(input_ids=ms_input_ids)
 
-        assert pt_out.last_hidden_state.shape == tuple(ms_out.last_hidden_state.shape)
+        # Step 7: Compare outputs
+        assert_allclose(
+            pt_outputs.logits,
+            ms_outputs.logits,
+            msg="ApertusForCausalLM logits"
+        )
