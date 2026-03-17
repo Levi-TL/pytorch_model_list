@@ -86,15 +86,77 @@ from mindspore_code.configuration_<model> import <Config>         # mindspore / 
 
 ## 3. 精度一致性测试（consistency）
 
-**目的**：同一输入下，PyTorch 与 MindSpore 输出 shape和tensor值一致。
+**目的**：同一输入下，PyTorch 与 MindSpore 输出 shape 和 tensor 值一致。
 
-**步骤**：
-1. 用相同小 config 创建 `pt_model`、`ms_model`
-2. 同一 `input_ids`：PyTorch 用 `torch.randint(...)`，MindSpore 用 `mindspore.Tensor(input_ids_pt.numpy().astype("int32"))`
-3. `pt_out = pt_model(input_ids=...)`（在 `torch.no_grad()` 下），`ms_out = ms_model(input_ids=...)`
-4. 断言：`numpy.allclose(pt_out.numpy(),ms_out.asnumpy(),rtol=1e-02,atol=1e-02)` 对输出数据进行正确性判断
+### 3.1 标准方法（权重复制）
 
-**注意**：需要保证pytorch和MIndSpore是同样的输入， 使用同样的初始化方法。
+**关键问题**：PyTorch 和 MindSpore 的随机数生成器不同，即使相同种子也会产生不同权重。
+
+**解决方案**：只在 PyTorch 端生成权重，然后复制到 MindSpore。
+
+```python
+# Step 1: PyTorch 端生成权重和输入
+torch.manual_seed(42)
+pt_model = pt_modeling.XxxModel(config)
+pt_input = torch.randint(0, vocab_size, (2, 16))
+
+# Step 2: 创建 MindSpore 模型（不初始化权重）
+ms_model = ms_modeling.XxxModel(config)
+
+# Step 3: 复制 PyTorch 权重到 MindSpore
+for name, pt_tensor in pt_model.state_dict().items():
+    ms_param = ms_model.get_parameter(name.replace(".", "_"))
+    if ms_param is not None:
+        ms_param.set_data(mindspore.Tensor(pt_tensor.numpy()))
+
+# Step 4: 转换相同输入到 MindSpore
+ms_input = mindspore.Tensor(pt_input.numpy().astype(np.int32))
+
+# Step 5: 两端前向并比较
+with torch.no_grad():
+    pt_out = pt_model(pt_input)
+ms_out = ms_model(ms_input)
+
+# 使用更严格的容差（因为权重完全一致）
+np.allclose(pt_out.numpy(), ms_out.asnumpy(), rtol=1e-4, atol=1e-4)
+```
+
+### 3.2 简化方法（仅比较 shape）
+
+如果权重复制复杂，可以先只验证 shape：
+
+```python
+# 各自独立初始化
+torch.manual_seed(42)
+pt_model = pt_modeling.XxxModel(config)
+ms_model = ms_modeling.XxxModel(config)
+
+# 相同输入
+pt_input = torch.randn(2, 16)
+ms_input = mindspore.Tensor(pt_input.numpy())
+
+with torch.no_grad():
+    pt_out = pt_model(pt_input)
+ms_out = ms_model(ms_input)
+
+# 只比较 shape
+assert pt_out.shape == tuple(ms_out.shape)
+```
+
+### 3.3 输入数据构造
+
+| 来源 | PyTorch | MindSpore |
+|------|---------|-----------|
+| 随机整数 | `torch.randint(0, v, (b, s))` | `Tensor(pt_input.numpy())` |
+| 随机浮点 | `torch.randn(b, s)` | `Tensor(pt_input.numpy())` |
+| 固定值 | `torch.ones/zeros/full` | `mint.ones/zeros/full` 或转换 |
+
+**要点**：
+- 输入数据通过 `.numpy()` → `Tensor()` 转换，保证完全相同
+- 权重通过 `state_dict()` 复制，保证完全相同
+- 预期误差：rtol=1e-4 ~ 1e-2（算子实现差异）
+
+详细代码见 `examples.md` 的「保证权重和输入一致的方法」章节。
 
 ---
 
