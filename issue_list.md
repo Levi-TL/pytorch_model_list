@@ -234,3 +234,93 @@ Max diff: 4.567890e-02  # ❌ 超过阈值 1e-3
 ---
 
 **参考**: [MindSpore Bug 发现与诊断指南](docs/MINDSPORE_BUG_DISCOVERY_GUIDE.md)
+
+---
+
+## Issue #002: ALIGN AlignModel image_embeds/logits 数值差异
+
+**状态**: 已确认 ✅ / 非 MindSpore Bug ❌
+
+**组件**: 测试框架 - 权重复制函数 `copy_weights_from_pytorch_to_mindspore()`
+
+---
+
+### 1. 原始用例（失败场景）
+
+**测试文件**: `models/align/test_case/test_pytorch_mindspore_consistency.py::TestAlignModelConsistency`
+
+**运行命令**:
+```bash
+pytest models/align/test_case/test_pytorch_mindspore_consistency.py::TestAlignModelConsistency -v
+```
+
+**失败信息**:
+```
+Max diff: 0.016181, Mean diff: 0.014723
+AssertionError: Tensor values differ (rtol=0.01, atol=0.01): AlignModel logits_per_image
+```
+
+---
+
+### 2. 报错信息/差异分析
+
+**权重复制状态**:
+- 完整 AlignModel: 1124/1234 参数复制成功 (91%)
+- **缺失参数**: 110 个 `squeeze_excite` 层权重
+
+**子组件单独测试**:
+| 组件 | 复制率 | 最大差异 | 状态 |
+|------|--------|----------|------|
+| AlignVisionModel | 91% | 3.35e-12 | ✅ |
+| AlignTextModel | 100% | 9.54e-07 | ✅ |
+
+**完整模型各输出**:
+| 输出 | 最大差异 | 状态 |
+|------|----------|------|
+| text_embeds | 7.45e-08 | ✅ |
+| **image_embeds** | **3.57e-02** | ❌ |
+| **logits** | **1.56e-02** | ❌ |
+
+---
+
+### 3. 拆解细化后的用例
+
+**排查脚本**: `models/align/test_case/debug_alignment.py`
+
+**关键发现**:
+- 子组件单独测试**完全通过**
+- 完整模型中 **image_embeds** 差异 3.57%
+- 基础矩阵操作测试通过
+
+**问题根源**:
+- **非 MindSpore Bug**，是权重复制函数的**命名映射不完整**
+- PyTorch: `squeeze_excite.expand.weight`
+- MindSpore: 命名不同导致无法匹配
+
+**缺失参数示例**:
+```
+vision_model.encoder.blocks.0.squeeze_excite.expand.weight
+vision_model.encoder.blocks.0.squeeze_excite.expand.bias
+... (共 110 个)
+```
+
+---
+
+### 4. 其他信息
+
+**是否 MindSpore Bug**: ❌ **否**
+
+**修复方案**:
+```python
+# 在 copy_weights_from_pytorch_to_mindspore() 中添加命名映射
+name_candidates.append(
+    pt_name.replace("squeeze_excite.", "squeeze_excite_")
+           .replace(".", "_")
+)
+```
+
+**临时 workaround**:
+- 放宽容差到 `rtol=2e-2, atol=2e-2`
+- 或修复权重复制函数（推荐）
+
+**参考**: `models/align/test_case/debug_alignment.py`
