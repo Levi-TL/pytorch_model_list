@@ -24,13 +24,51 @@ from decoupling_code import modeling_blip_2
 RANDOM_SEED = 42
 
 
-def set_deterministic_seed(seed: int = RANDOM_SEED):
+def set_torch_seed(seed: int = RANDOM_SEED):
     """Set random seeds for reproducibility."""
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+
+
+class TestBlip2VisionEmbeddings:
+    """Tests for Blip2VisionEmbeddings (low-level component)."""
+
+    def test_vision_embeddings_import(self):
+        """Test that VisionEmbeddings can be imported."""
+        assert hasattr(modeling_blip_2, "Blip2VisionEmbeddings")
+
+    def test_vision_embeddings_forward_shape_and_values(self):
+        """Test vision embeddings with fixed weights and input."""
+        set_torch_seed()
+        
+        vision_config = Blip2VisionConfig(
+            hidden_size=64,
+            intermediate_size=256,
+            num_hidden_layers=2,
+            num_attention_heads=4,
+            image_size=56,
+            patch_size=14,
+        )
+        
+        embeddings = modeling_blip_2.Blip2VisionEmbeddings(vision_config)
+        embeddings.eval()
+        
+        # Fixed input
+        pixel_values = torch.randn(2, 3, 56, 56)
+        
+        with torch.no_grad():
+            output = embeddings(pixel_values)
+        
+        # Expected patches: (56/14)^2 = 16, +1 cls token = 17
+        expected_seq_len = 17
+        assert output.shape == (2, expected_seq_len, 64)
+        
+        # Record output values
+        first_output = output[0, 0, :5].numpy()
+        print(f"VisionEmbeddings - First 5 outputs: {first_output}")
 
 
 class TestBlip2VisionModel:
@@ -42,11 +80,8 @@ class TestBlip2VisionModel:
         assert hasattr(modeling_blip_2, "Blip2VisionEmbeddings")
 
     def test_vision_model_forward_output_shape_and_values(self):
-        """Test vision model forward with fixed weights and input.
-        
-        Expected output values are recorded for reference.
-        """
-        set_deterministic_seed()
+        """Test vision model forward with fixed weights and input."""
+        set_torch_seed()
         
         # Small config for fast testing
         vision_config = Blip2VisionConfig(
@@ -97,7 +132,7 @@ class TestBlip2QFormerModel:
 
     def test_qformer_model_forward_output_shape_and_values(self):
         """Test Q-Former model forward with fixed weights and input."""
-        set_deterministic_seed()
+        set_torch_seed()
         
         qformer_config = Blip2QFormerConfig(
             vocab_size=30522,
@@ -132,41 +167,3 @@ class TestBlip2QFormerModel:
         # Record output values
         first_output = outputs.last_hidden_state[0, 0, :5].numpy()
         print(f"QFormerModel - First 5 outputs: {first_output}")
-
-
-class TestBlip2VisionEmbeddings:
-    """Tests for Blip2VisionEmbeddings (low-level component)."""
-
-    def test_vision_embeddings_import(self):
-        """Test that VisionEmbeddings can be imported."""
-        assert hasattr(modeling_blip_2, "Blip2VisionEmbeddings")
-
-    def test_vision_embeddings_forward_shape_and_values(self):
-        """Test vision embeddings with fixed weights and input."""
-        set_deterministic_seed()
-        
-        vision_config = Blip2VisionConfig(
-            hidden_size=64,
-            intermediate_size=256,
-            num_hidden_layers=2,
-            num_attention_heads=4,
-            image_size=56,
-            patch_size=14,
-        )
-        
-        embeddings = modeling_blip_2.Blip2VisionEmbeddings(vision_config)
-        embeddings.eval()
-        
-        # Fixed input
-        pixel_values = torch.randn(2, 3, 56, 56)
-        
-        with torch.no_grad():
-            output = embeddings(pixel_values)
-        
-        # Expected patches: (56/14)^2 = 16, +1 cls token = 17
-        expected_seq_len = 17
-        assert output.shape == (2, expected_seq_len, 64)
-        
-        # Record output values
-        first_output = output[0, 0, :5].numpy()
-        print(f"VisionEmbeddings - First 5 outputs: {first_output}")
