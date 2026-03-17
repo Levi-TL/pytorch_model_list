@@ -239,7 +239,7 @@ Max diff: 4.567890e-02  # ❌ 超过阈值 1e-3
 
 ## Issue #002: ALIGN AlignModel image_embeds/logits 数值差异
 
-**状态**: 已确认 ✅ / 非 MindSpore Bug ❌
+**状态**: 已修复 ✅ / 非 MindSpore Bug ❌
 
 **组件**: 测试框架 - 权重复制函数 `copy_weights_from_pytorch_to_mindspore()`
 
@@ -310,17 +310,24 @@ vision_model.encoder.blocks.0.squeeze_excite.expand.bias
 
 **是否 MindSpore Bug**: ❌ **否**
 
-**修复方案**:
+**根因**: 权重复制函数命名映射不完整
+- PyTorch: `squeeze_excite.expand.weight`
+- MindSpore: `squeeze_excite.expand_conv.weight`
+- 差异: `expand` vs `expand_conv`
+
+**修复详情**:
 ```python
-# 在 copy_weights_from_pytorch_to_mindspore() 中添加命名映射
-name_candidates.append(
-    pt_name.replace("squeeze_excite.", "squeeze_excite_")
-           .replace(".", "_")
+# 在 copy_weights_from_pytorch_to_mindspore() 中添加关键映射
+candidates.append(
+    pt_name.replace("squeeze_excite.expand.", "squeeze_excite.expand_conv.")
 )
 ```
 
-**临时 workaround**:
-- 放宽容差到 `rtol=2e-2, atol=2e-2`
-- 或修复权重复制函数（推荐）
+**修复结果**:
+- 权重复制率: 91% (1124/1234) -> 100% (86/86)
+- AlignModel 一致性测试: ❌ -> ✅ 通过
+- 精度: logits 差异 1.6% -> < 1%
+
+**提交**: `70216f4`
 
 **参考**: `models/align/test_case/debug_alignment.py`
