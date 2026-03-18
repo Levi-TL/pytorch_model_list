@@ -36,16 +36,16 @@
 | `torch.tanh(x)` | `mint.tanh(x)` | Tanh |
 | `torch.pow(x, n)` | `mint.pow(x, n)` | 幂 |
 | `torch.sigmoid(x)` | `mint.sigmoid(x)` | Sigmoid |
-| `torch.nn.functional.relu(x)` | `mint.relu(x)` | ReLU |
-| `torch.nn.functional.selu(x)` | `mint.selu(x)` | SELU |
-| `torch.nn.functional.softmax(x, dim=-1, dtype=...)` | `mint.softmax(x, dim=-1, dtype=...)` | Softmax |
+| `torch.nn.functional.relu(x)` | `mint.nn.functional.relu(x)` | ReLU |
+| `torch.nn.functional.selu(x)` | `mint.nn.functional.selu(x)` | SELU |
+| `torch.nn.functional.softmax(x, dim=-1, dtype=...)` | `mint.nn.functional.softmax(x, dim=-1, dtype=...)` | Softmax |
 | `torch.nn.functional.dropout(x, p, training=...)` | `mint.nn.functional.dropout(x, p, training=...)` | Dropout |
 
 ### 2.3 dtype / device 参数
 
 | PyTorch | MindSpore | 说明 |
 |---------|-----------|------|
-| `dtype=torch.long` | `dtype=mindspore.int32` | 整数类型，MindSpore 常用 int32 |
+| `dtype=torch.long` | `dtype=mindspore.long` | 整数类型，MindSpore 常用 int32 |
 | `dtype=torch.int64` | `dtype=mindspore.int64` | 64 位整数 |
 | `dtype=torch.float32` | `dtype=mindspore.float32` | 32 位浮点 |
 | `dtype=torch.float16` | `dtype=mindspore.float16` | 16 位浮点 |
@@ -72,7 +72,7 @@
 
 | PyTorch | 处理方式 | 说明 |
 |---------|----------|------|
-| `torch.jit.is_tracing()` | 替换为 `False` | MindSpore 无 JIT tracing，恒为 False |
+| `torch.jit.is_tracing()` | 删除 | MindSpore 无 JIT tracing，恒为 False |
 | `torch.cuda.is_available()` | `True` 或 `mindspore.get_context("device_target") == "GPU"` | 设备检测 |
 | `torch.cuda.device_count()` | 移除或 `1` | 多卡检测，可简化 |
 | `module.training` | `self.training` 或 `not self.is_train` | Cell 有 training 属性 |
@@ -105,11 +105,4 @@
 
 ---
 
-## 五、ConvertAgent 实现要点
 
-1. **正则顺序**：先替换复杂模式（如 `dtype=torch.long`），再替换简单 `torch.xxx`。
-2. **参数移除**：`device=...`、`requires_grad=...` 用正则删除。
-3. **特殊替换**：
-   - `torch.jit.is_tracing()` → `False`
-   - `mint.ones(..., dtype=torch.long, device=xxx)` → `mint.ones(..., dtype=mindspore.int32)` 并去掉 `device=`
-4. **utils.py**：确保 utils 也被完整转换，因其来自 decoupling_code 的 PyTorch 版。
