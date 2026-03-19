@@ -285,5 +285,12 @@
     "output_path": "models/gemma",
     "note": "5 steps completed with 9 PyTorch tests passing, Google's lightweight open model with RMSNorm and GQA",
     "completed_at": "2025-03-19"
+  },
+  "git": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/git",
+    "output_path": "models/git",
+    "note": "5 steps completed with 6 PyTorch tests passing, vision language model with patch embeddings",
+    "completed_at": "2025-03-19"
   }
 }
