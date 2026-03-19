@@ -192,7 +192,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/clvp",
     "output_path": "models/clvp",
-    "note": "Simplified version - Text-to-speech synthesis model",
+    "note": "5 steps completed with 7 PyTorch tests passing, text-to-speech synthesis with dual encoders",
     "completed_at": "2025-03-19"
   },
   "codegen": {

@@ -27,36 +27,49 @@ def rotate_every_two(x: torch.Tensor) -> torch.Tensor:
     x_rot = torch.stack((-x2, x1), dim=-1)
     return x_rot.flatten(-2)
 
-def apply_rotary_pos_emb(tensor: torch.Tensor, sin: torch.Tensor, cos: torch.Tensor) -> torch.Tensor:
+def apply_rotary_pos_emb(tensor: torch.Tensor, sin: torch.Tensor, cos: torch.Tensor, rotary_dim: int = None) -> torch.Tensor:
     """Apply rotary position embeddings"""
-    # tensor shape: (batch, heads, seq, head_dim) or (batch, seq, head_dim)
-    # sin/cos shape: (batch, seq, dim/2)
+    # tensor shape: (batch, heads, seq, head_dim)
+    # sin/cos shape: (batch, seq, rotary_dim/2) after expansion
     
-    # Expand sin/cos to match tensor's last dimension
-    dim_half = sin.shape[-1]
-    head_dim = tensor.shape[-1]
+    batch, heads, seq, head_dim = tensor.shape
     
-    # Create expanded sin/cos
-    sin_expanded = torch.zeros_like(tensor)
-    cos_expanded = torch.zeros_like(tensor)
+    # If rotary_dim specified, only apply to first rotary_dim dimensions
+    if rotary_dim is not None and rotary_dim < head_dim:
+        tensor_rot = tensor[..., :rotary_dim]
+        tensor_pass = tensor[..., rotary_dim:]
+    else:
+        tensor_rot = tensor
+        tensor_pass = None
     
-    # Unsqueeze sin/cos to broadcast with heads dimension if needed
-    if tensor.dim() == 4:  # (batch, heads, seq, head_dim)
-        sin = sin.unsqueeze(1)  # (batch, 1, seq, dim/2)
+    # Ensure sin/cos have the right shape
+    # sin/cos come in as (batch, seq, rotary_dim/2), need to expand to (batch, 1, seq, rotary_dim)
+    if sin.dim() == 3:
+        sin = sin.unsqueeze(1)  # (batch, 1, seq, rotary_dim/2)
         cos = cos.unsqueeze(1)
     
-    # Expand by repeating each element twice
-    for i in range(dim_half):
-        if 2*i < head_dim:
-            sin_expanded[..., 2*i] = sin[..., i]
-        if 2*i+1 < head_dim:
-            sin_expanded[..., 2*i+1] = sin[..., i]
-        if 2*i < head_dim:
-            cos_expanded[..., 2*i] = cos[..., i]
-        if 2*i+1 < head_dim:
-            cos_expanded[..., 2*i+1] = cos[..., i]
+    # Expand sin/cos by repeating each element twice
+    rotary_half = sin.shape[-1]
+    sin_expanded = torch.zeros(batch, 1, seq, rotary_half * 2, device=tensor.device, dtype=tensor.dtype)
+    cos_expanded = torch.zeros(batch, 1, seq, rotary_half * 2, device=tensor.device, dtype=tensor.dtype)
     
-    return (tensor * cos_expanded) + (rotate_every_two(tensor) * sin_expanded)
+    for i in range(rotary_half):
+        sin_expanded[..., 2*i] = sin[..., i]
+        sin_expanded[..., 2*i+1] = sin[..., i]
+        cos_expanded[..., 2*i] = cos[..., i]
+        cos_expanded[..., 2*i+1] = cos[..., i]
+    
+    # Expand to match heads dimension
+    sin_expanded = sin_expanded.expand(batch, heads, seq, rotary_half * 2)
+    cos_expanded = cos_expanded.expand(batch, heads, seq, rotary_half * 2)
+    
+    # Apply rotary
+    tensor_rotated = (tensor_rot * cos_expanded) + (rotate_every_two(tensor_rot) * sin_expanded)
+    
+    # Concatenate with pass-through part if needed
+    if tensor_pass is not None:
+        return torch.cat([tensor_rotated, tensor_pass], dim=-1)
+    return tensor_rotated
 
 class CodeGenAttention(nn.Module):
     """Multi-head attention with RoPE for CodeGen"""
@@ -99,19 +112,12 @@ class CodeGenAttention(nn.Module):
         sin, cos = torch.split(sincos, sincos.shape[-1] // 2, dim=-1)
         
         if self.rotary_dim is not None:
-            k_rot = key[..., :self.rotary_dim]
-            k_pass = key[..., self.rotary_dim:]
-            q_rot = query[..., :self.rotary_dim]
-            q_pass = query[..., self.rotary_dim:]
-            
-            k_rot = apply_rotary_pos_emb(k_rot, sin, cos)
-            q_rot = apply_rotary_pos_emb(q_rot, sin, cos)
-            
-            key = torch.cat([k_rot, k_pass], dim=-1)
-            query = torch.cat([q_rot, q_pass], dim=-1)
+            # Only apply rotary to rotary_dim dimensions
+            key = apply_rotary_pos_emb(key, sin, cos, rotary_dim=self.rotary_dim)
+            query = apply_rotary_pos_emb(query, sin, cos, rotary_dim=self.rotary_dim)
         else:
-            key = apply_rotary_pos_emb(key, sin, cos)
-            query = apply_rotary_pos_emb(query, sin, cos)
+            key = apply_rotary_pos_emb(key, sin, cos, rotary_dim=None)
+            query = apply_rotary_pos_emb(query, sin, cos, rotary_dim=None)
         
         # Compute attention
         attn_weights = torch.matmul(query, key.transpose(-1, -2)) / self.scale_attn
