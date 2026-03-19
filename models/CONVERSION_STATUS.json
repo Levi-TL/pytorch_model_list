@@ -271,5 +271,12 @@
     "output_path": "models/falcon",
     "note": "5 steps completed with 10 PyTorch tests passing, open-source LLM with GQA and RoPE",
     "completed_at": "2025-03-19"
+  },
+  "flaubert": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/flaubert",
+    "output_path": "models/flaubert",
+    "note": "5 steps completed with 11 PyTorch tests passing, French language model with pre-norm and sinusoidal embeddings",
+    "completed_at": "2025-03-19"
   }
 }
