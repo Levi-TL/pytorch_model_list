@@ -11,15 +11,35 @@ description: Generate pytest test cases for decoupled PyTorch models and MindSpo
 
 ## 产出结构
 
-每个模型必须包含 **5 个测试文件**，放在 `models/<model>/test_case/`：
+> ⚠️ **强制规范**：每个模型**仅生成 3 个测试文件**，放在 `models/<model>/test_case/`：
 
 | # | 文件名 | 标记 | 说明 |
 |---|--------|------|------|
-| 1 | `test_<model>_modeling.py` | pytorch | 解耦后 PyTorch 模型测试 |
-| 2 | `test_mindspore_modeling.py` | mindspore model| 转换后的mindspore模型测试 |
-| 3 | `test_pytorch_mindspore_consistency.py` | consistency | 同样输入，验证输出值是否一致 |
+| 1 | `test_<model>_modeling.py` | `@pytest.mark.pytorch` | 解耦后 PyTorch 模型测试（**包含 config 测试**） |
+| 2 | `test_<model>_mindspore_modeling.py` | `@pytest.mark.mindspore` | 转换后的 MindSpore 模型测试（**包含 config 测试**） |
+| 3 | `test_pytorch_mindspore_consistency.py` | `@pytest.mark.consistency` | PyTorch 与 MindSpore 输出一致性对比 |
 
+**❌ 禁止行为**：
+- 禁止生成单独的 `test_<model>_config.py` 文件
+- 禁止生成单独的 `test_<model>_mindspore_config.py` 文件
+- config 相关测试必须合并到 modeling 测试文件中（见下文）
 
+**正确 vs 错误示例**：
+```
+✅ 正确：
+  test_case/
+  ├── test_bamba_modeling.py          (包含 config + modeling 测试)
+  ├── test_bamba_mindspore_modeling.py (包含 config + modeling 测试)
+  └── test_pytorch_mindspore_consistency.py
+
+❌ 错误：
+  test_case/
+  ├── test_bamba_config.py            ← 多余的文件
+  ├── test_bamba_modeling.py
+  ├── test_bamba_mindspore_config.py  ← 多余的文件
+  ├── test_bamba_mindspore_modeling.py
+  └── test_pytorch_mindspore_consistency.py
+```
 
 ---
 
@@ -54,34 +74,72 @@ from mindspore_code.configuration_<model> import <Config>         # mindspore / 
 
 ## 1. Modeling 测试（PyTorch）
 
-**目的**：验证解耦后 PyTorch 模型可正常 forward， 给出确定性的tensor输入， 校验其输出的tensor值是否与预期一致。
+**目的**：验证解耦后 PyTorch 模型可正常 forward，同时包含 config 相关测试。
 
-**步骤**：
-1. 列出主模型类（如 `BertModel`、`BertForMaskedLM`）
-2. `test_import_modeling_<model>`：`assert hasattr(modeling_xxx, "XxxModel")` 等
-3. 每个主类至少一个 `test_xxx_forward_output`：
-   - 用小 config（`hidden_size=256, num_layers=2` 等）减小计算量
-   - `model.eval()`，`with torch.no_grad(): out = model(...)`
-   - 断言 `out.xxx.shape == (batch, seq, hidden)` 等
-4. 视模型增加：`test_xxx_with_attention_mask`、`test_xxx_with_token_type_ids` 等
+**必须包含的测试**（在同一个文件中）：
 
-**输入构造**：`torch.randint(0, vocab_size, (batch, seq))`、`torch.ones(batch, seq)` 等
+### Config 测试（必须包含，不单独成文件）
+- `test_<model>_config_default`: 验证默认配置值
+- `test_<model>_config_custom`: 验证自定义配置
+- `test_<model>_config_save_load`: 验证 save_pretrained / from_pretrained
+
+### Modeling 测试
+- `test_import_modeling_<model>`：`assert hasattr(modeling_xxx, "XxxModel")`
+- `test_<model>_model_forward`: 主模型 forward，断言输出 shape
+- `test_<model>_with_attention_mask`: 带 attention mask 的测试
+- 其他视模型的特定功能测试
+
+**示例代码结构**：
+```python
+@pytest.mark.pytorch
+def test_bamba_config_default():
+    """Config 测试合并到 modeling 文件"""
+    config = BambaConfig()
+    assert config.vocab_size == 128000
+
+@pytest.mark.pytorch  
+def test_bamba_model_forward():
+    """Modeling 测试"""
+    model = BambaModel(config)
+    outputs = model(input_ids)
+    assert outputs.last_hidden_state.shape == (batch, seq, hidden)
+```
+
+**输入构造**：`torch.randint(0, vocab_size, (batch, seq))`、`torch.ones(batch, seq)`
 
 ---
-## 2. Modeling 测试（Mindspore）
+## 2. Modeling 测试（MindSpore）
 
-**目的**：转换后的MIndSpore模型参考pytorch用例实现，验证功能是否正确，输出shape是否符合预期
+**目的**：验证转换后的 MindSpore 模型功能正确，同时包含 config 相关测试。
 
-**步骤**：
-1. 列出主模型类（如 `BertModel`、`BertForMaskedLM`）
-2. `test_mIndspore_modeling_<model>`：`assert hasattr(modeling_xxx, "XxxModel")` 等
-3. 每个主类至少一个 `test_xxx_forward_output`：
-   - 用小 config（`hidden_size=256, num_layers=2` 等）减小计算量
-   - `model.eval()`执行正向
-   - 断言 `out.xxx.shape == (batch, seq, hidden)` 等
-4. 视模型增加：`test_xxx_with_attention_mask`、`test_xxx_with_token_type_ids` 等
+**必须包含的测试**（在同一个文件中）：
 
-**输入构造**：`mindspore.mint.randint(0, vocab_size, (batch, seq))`、`mindspore.mint.ones(batch, seq)` 等
+### Config 测试（必须包含，不单独成文件）
+- `test_<model>_mindspore_config_default`: 验证 MindSpore 配置默认值
+- `test_<model>_mindspore_config_creation`: 验证配置创建
+
+### Modeling 测试
+- `test_<model>_mindspore_model_forward`: 主模型 forward
+- `test_<model>_mindspore_causal_lm`: 语言模型 head 测试
+- 其他组件测试（MLP, Attention 等）
+
+**示例代码结构**：
+```python
+@pytest.mark.mindspore
+def test_bamba_mindspore_config_default():
+    """Config 测试合并到 modeling 文件"""
+    config = BambaConfig()
+    assert config.vocab_size == 128000
+
+@pytest.mark.mindspore
+def test_bamba_mindspore_model_forward():
+    """Modeling 测试"""
+    model = BambaModel(config)
+    outputs = model(input_ids)
+    assert outputs.last_hidden_state.shape == (batch, seq, hidden)
+```
+
+**输入构造**：`mindspore.mint.randint(0, vocab_size, (batch, seq))` 等
 ---
 
 ## 3. 精度一致性测试（consistency）
@@ -178,19 +236,41 @@ assert pt_out.shape == tuple(ms_out.shape)
 
 生成后必须确认：
 
-- [ ] 5 个文件齐全
+### 文件数量检查（关键）
+- [ ] **仅 3 个文件**，不多不少：
+  1. `test_<model>_modeling.py`（pytorch）
+  2. `test_<model>_mindspore_modeling.py`（mindspore）
+  3. `test_pytorch_mindspore_consistency.py`（consistency）
+- [ ] **无** `test_<model>_config.py` 文件
+- [ ] **无** `test_<model>_mindspore_config.py` 文件
+
+### 内容检查
 - [ ] 每个文件有正确的 `pytestmark`（pytorch / mindspore / consistency）
 - [ ] `sys.path.insert` 指向 `models/<model>/`（即 `test_case` 的父目录）
+- [ ] **config 测试已合并到 modeling 文件中**（每个 modeling 文件开头有 config 测试）
 - [ ] 小 config 用于 modeling 测试（如 `num_hidden_layers=2`）
 - [ ] MindSpore 测试使用 `mint` 和 `tuple(shape)`，无 `torch`
 
-运行：
-
+### 快速验证命令
 ```bash
+# 验证只有 3 个测试文件
+ls models/<model>/test_case/test_*.py | wc -l  # 应该输出 3
+
+# 验证没有 config 测试文件
+ls models/<model>/test_case/*config*.py 2>/dev/null  # 应该无输出
+
+# 运行测试
 pytest models/<model>/test_case -m pytorch -v
 pytest models/<model>/test_case -m mindspore -v
 pytest models/<model>/test_case -m consistency -v
 ```
+
+### 违规后的处理
+如果发现自己生成了单独的 config 测试文件：
+1. 立即停止
+2. 删除多余的 config 测试文件
+3. 将 config 测试代码合并到对应的 modeling 测试文件中
+4. 重新运行自检清单
 
 ---
 

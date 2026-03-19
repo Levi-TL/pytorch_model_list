@@ -1,4 +1,4 @@
-"""Bamba MindSpore modeling tests"""
+"""Bamba MindSpore modeling tests (includes config tests)"""
 
 import sys
 import os
@@ -13,6 +13,40 @@ from mindspore import Tensor
 from configuration_bamba import BambaConfig
 from modeling_bamba import BambaModel, BambaForCausalLM, BambaAttention, BambaMLP
 
+
+# ========== Config Tests (merged into modeling file per skill spec) ==========
+
+@pytest.mark.mindspore
+def test_bamba_mindspore_config_default():
+    """Test MindSpore config default values"""
+    config = BambaConfig()
+    assert config.vocab_size == 128000
+    assert config.hidden_size == 4096
+    assert config.num_hidden_layers == 32
+
+
+@pytest.mark.mindspore
+def test_bamba_mindspore_config_creation():
+    """Test MindSpore config creation with custom values"""
+    config = BambaConfig(
+        vocab_size=1000,
+        hidden_size=256,
+        num_hidden_layers=2,
+    )
+    assert config.vocab_size == 1000
+    assert config.hidden_size == 256
+    assert config.num_hidden_layers == 2
+
+
+@pytest.mark.mindspore
+def test_bamba_mindspore_config_mamba_params():
+    """Test MindSpore mamba specific parameters"""
+    config = BambaConfig()
+    assert config.mamba_n_heads == 128
+    assert config.mamba_d_state == 256
+
+
+# ========== Modeling Tests ==========
 
 @pytest.fixture
 def small_config():
