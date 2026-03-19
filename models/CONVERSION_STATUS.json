@@ -222,5 +222,12 @@
     "output_path": "models/convnext",
     "note": "5 steps completed with 9 PyTorch tests passing, pure convolutional vision model with depthwise separable conv",
     "completed_at": "2025-03-19"
+  },
+  "deberta": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/deberta",
+    "output_path": "models/deberta",
+    "note": "5 steps completed with 9 PyTorch tests passing, BERT-like model with disentangled attention",
+    "completed_at": "2025-03-19"
   }
 }
