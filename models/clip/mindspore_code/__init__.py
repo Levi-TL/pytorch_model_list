@@ -1,0 +1,1 @@
+"""CLIP MindSpore model (simplified)"""

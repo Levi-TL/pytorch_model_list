@@ -1,0 +1,1 @@
+"""CLVP MindSpore model (simplified)"""
