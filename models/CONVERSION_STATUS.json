@@ -278,5 +278,12 @@
     "output_path": "models/flaubert",
     "note": "5 steps completed with 11 PyTorch tests passing, French language model with pre-norm and sinusoidal embeddings",
     "completed_at": "2025-03-19"
+  },
+  "gemma": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/gemma",
+    "output_path": "models/gemma",
+    "note": "5 steps completed with 9 PyTorch tests passing, Google's lightweight open model with RMSNorm and GQA",
+    "completed_at": "2025-03-19"
   }
 }
