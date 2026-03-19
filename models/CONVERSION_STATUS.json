@@ -250,5 +250,12 @@
     "output_path": "models/efficientnet",
     "note": "5 steps completed with 10 PyTorch tests passing, compound scaled vision model with MBConv blocks",
     "completed_at": "2025-03-19"
+  },
+  "electra": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/electra",
+    "output_path": "models/electra",
+    "note": "5 steps completed with 10 PyTorch tests passing, discriminator-based pretraining model",
+    "completed_at": "2025-03-19"
   }
 }
