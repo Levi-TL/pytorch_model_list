@@ -171,7 +171,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/clap",
     "output_path": "models/clap",
-    "note": "Simplified version - Contrastive Language-Audio Pre-training model",
+    "note": "5 steps completed with 8 PyTorch tests passing, audio-text contrastive model with spectrogram-based audio encoder",
     "completed_at": "2025-03-19"
   },
   "clip": {
