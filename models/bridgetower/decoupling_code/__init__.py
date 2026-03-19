@@ -1,0 +1,1 @@
+"""BridgeTower decoupled model (simplified)"""

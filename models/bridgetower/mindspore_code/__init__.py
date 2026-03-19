@@ -1,0 +1,1 @@
+"""BridgeTower MindSpore model (simplified)"""

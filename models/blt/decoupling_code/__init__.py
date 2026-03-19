@@ -1,0 +1,1 @@
+"""BLT decoupled model (simplified)"""

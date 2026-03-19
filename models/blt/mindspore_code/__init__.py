@@ -1,0 +1,1 @@
+"""BLT MindSpore model (simplified)"""
