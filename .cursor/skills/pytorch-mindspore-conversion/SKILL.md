@@ -3,6 +3,17 @@ name: pytorch-mindspore-conversion
 description: Converts PyTorch model code to MindSpore by direct LLM-driven edits. Use when converting HuggingFace/transformers models to MindSpore, decoupling transformers dependencies, applying API mappings, or generating comparison tests. No agent scripts—the LLM performs all edits.
 ---
 
+> ⚠️ **强制执行规则（必读）**
+> 
+> 本 skill **必须由当前 LLM 直接执行所有步骤**，**严禁**使用 sub agent/task 工具代理执行。
+> 
+> 原因：转换过程需要在每个步骤后立即执行校验命令（如 `rg "torch\."`），sub agent 会跳过这些检查，导致质量失控。
+> 
+> ❌ 错误做法：调用 Task/subagent 工具让其他 agent 执行转换  
+> ✅ 正确做法：当前 LLM 亲自读取源文件 → 修改 → 写入 → 执行校验命令
+
+---
+
 # PyTorch → MindSpore 转换（LLM 直接执行）
 
 本 skill 指导 LLM 通过直接读写代码完成转换，不依赖 Agent 脚本。按顺序执行各步骤。
