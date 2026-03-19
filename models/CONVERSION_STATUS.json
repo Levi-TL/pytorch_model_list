@@ -236,5 +236,12 @@
     "output_path": "models/detr",
     "note": "5 steps completed with 8 PyTorch tests passing, end-to-end object detection model with transformer",
     "completed_at": "2025-03-19"
+  },
+  "distilbert": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/distilbert",
+    "output_path": "models/distilbert",
+    "note": "5 steps completed with 10 PyTorch tests passing, distilled BERT model, smaller and faster",
+    "completed_at": "2025-03-19"
   }
 }
