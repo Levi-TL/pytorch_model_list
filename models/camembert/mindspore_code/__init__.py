@@ -1,0 +1,1 @@
+"""camembert MindSpore model (simplified)"""

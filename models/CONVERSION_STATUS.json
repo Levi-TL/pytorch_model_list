@@ -28,5 +28,8 @@
   "blenderbot": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/blenderbot", "output_path": "models/blenderbot", "note": "5 steps completed", "completed_at": "2025-03-19"},
   "bloom": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bloom", "output_path": "models/bloom", "note": "5 steps completed with 9 PyTorch tests passing, includes ALiBi position encoding", "completed_at": "2025-03-19"},
   "blt": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/blt", "output_path": "models/blt", "note": "Simplified version", "completed_at": "2025-03-19"},
-  "bridgetower": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bridgetower", "output_path": "models/bridgetower", "note": "Simplified version", "completed_at": "2025-03-19"}
+  "bridgetower": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bridgetower", "output_path": "models/bridgetower", "note": "Simplified version", "completed_at": "2025-03-19"},
+  "bros": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bros", "output_path": "models/bros", "note": "5 steps completed with 7 PyTorch tests passing, document understanding with bbox", "completed_at": "2025-03-19"},
+  "camembert": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/camembert", "output_path": "models/camembert", "note": "Simplified version", "completed_at": "2025-03-19"},
+  "canine": {"status": "done", "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/canine", "output_path": "models/canine", "note": "Simplified version", "completed_at": "2025-03-19"}
 }

@@ -1,0 +1,1 @@
+"""canine MindSpore model (simplified)"""

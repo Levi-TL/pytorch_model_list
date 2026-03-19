@@ -1,0 +1,1 @@
+"""canine decoupled model (simplified)"""
