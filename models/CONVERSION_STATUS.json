@@ -206,7 +206,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/cohere",
     "output_path": "models/cohere",
-    "note": "Simplified version - Large language model for text generation",
+    "note": "5 steps completed with 7 PyTorch tests passing, large language model with GQA and logit scaling",
     "completed_at": "2025-03-19"
   },
   "cohere2": {
