@@ -215,5 +215,12 @@
     "output_path": "models/cohere2",
     "note": "5 steps completed with 6 PyTorch tests passing, improved Cohere with sliding window attention",
     "completed_at": "2025-03-19"
+  },
+  "convnext": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/convnext",
+    "output_path": "models/convnext",
+    "note": "5 steps completed with 9 PyTorch tests passing, pure convolutional vision model with depthwise separable conv",
+    "completed_at": "2025-03-19"
   }
 }
