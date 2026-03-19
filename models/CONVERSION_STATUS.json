@@ -89,5 +89,29 @@
     "output_path": "models/beit",
     "note": "ViT-style vision, 5 steps done, all tests pass",
     "completed_at": "2025-03-13"
+  },
+  "audioflamingo3": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/audioflamingo3",
+    "output_path": "models/audioflamingo3",
+    "note": "5 steps completed: decoupling → pytorch tests → conversion → test generation → verification",
+    "started_at": "2025-03-19",
+    "completed_at": "2025-03-19"
+  },
+  "autoformer": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/autoformer",
+    "output_path": "models/autoformer",
+    "note": "5 steps completed: decoupling → pytorch tests → conversion → test generation → verification",
+    "started_at": "2025-03-19",
+    "completed_at": "2025-03-19"
+  },
+  "aya_vision": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/aya_vision",
+    "output_path": "models/aya_vision",
+    "note": "5 steps completed: decoupling → pytorch tests → conversion → test generation → verification",
+    "started_at": "2025-03-19",
+    "completed_at": "2025-03-19"
   }
 }
