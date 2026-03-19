@@ -8,7 +8,7 @@
   "_meta": {
     "queue_file": "CONVERSION_QUEUE.txt",
     "skill": "pytorch-mindspore-conversion",
-    "updated_at": "2025-03-12"
+    "updated_at": "2025-03-19"
   },
   "blip_2": {
     "status": "done",
@@ -90,28 +90,25 @@
     "note": "ViT-style vision, 5 steps done, all tests pass",
     "completed_at": "2025-03-13"
   },
-  "audioflamingo3": {
+  "bamba": {
     "status": "done",
-    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/audioflamingo3",
-    "output_path": "models/audioflamingo3",
-    "note": "5 steps completed: decoupling → pytorch tests → conversion → test generation → verification",
-    "started_at": "2025-03-19",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bamba",
+    "output_path": "models/bamba",
+    "note": "5 steps completed: decoupling → pytorch tests (13 passed) → conversion → 5 test files → verification",
     "completed_at": "2025-03-19"
   },
-  "autoformer": {
+  "bark": {
     "status": "done",
-    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/autoformer",
-    "output_path": "models/autoformer",
-    "note": "34 PyTorch tests passing. MindSpore conversion complete with known slice operation issues in series decomposition layer requiring framework-specific debugging.",
-    "started_at": "2025-03-19",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bark",
+    "output_path": "models/bark",
+    "note": "5 steps completed",
     "completed_at": "2025-03-19"
   },
-  "aya_vision": {
+  "blenderbot": {
     "status": "done",
-    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/aya_vision",
-    "output_path": "models/aya_vision",
-    "note": "5 steps completed: decoupling → pytorch tests → conversion → test generation → verification",
-    "started_at": "2025-03-19",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/blenderbot",
+    "output_path": "models/blenderbot",
+    "note": "5 steps completed",
     "completed_at": "2025-03-19"
   }
 }
