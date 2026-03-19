@@ -243,5 +243,12 @@
     "output_path": "models/distilbert",
     "note": "5 steps completed with 10 PyTorch tests passing, distilled BERT model, smaller and faster",
     "completed_at": "2025-03-19"
+  },
+  "efficientnet": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/efficientnet",
+    "output_path": "models/efficientnet",
+    "note": "5 steps completed with 10 PyTorch tests passing, compound scaled vision model with MBConv blocks",
+    "completed_at": "2025-03-19"
   }
 }
