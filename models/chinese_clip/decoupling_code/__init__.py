@@ -1,14 +1,21 @@
-"""Chinese CLIP decoupled model (simplified)
-Chinese CLIP is a variant of CLIP for Chinese text-image understanding.
+"""Chinese-CLIP decoupled PyTorch model
+Chinese-CLIP is a multi-modal vision and language model for Chinese text-image understanding.
 """
-EOF
 
-cat > /home/leiwei/leiwei/modelcode/pytorch_model_list/models/chinese_clip/mindspore_code/__init__.py << 'EOF'
-"""Chinese CLIP MindSpore model (simplified)"""
-EOF
+from .configuration_chinese_clip import ChineseCLIPConfig, ChineseCLIPTextConfig, ChineseCLIPVisionConfig
+from .modeling_chinese_clip import (
+    ChineseCLIPPreTrainedModel,
+    ChineseCLIPModel,
+    ChineseCLIPTextModel,
+    ChineseCLIPVisionModel,
+)
 
-cat > /home/leiwei/leiwei/modelcode/pytorch_model_list/models/chinese_clip/test_case/__init__.py << 'EOF'
-"""Chinese CLIP tests placeholder"""
-EOF
-
-echo "chinese_clip created"
+__all__ = [
+    "ChineseCLIPConfig",
+    "ChineseCLIPTextConfig",
+    "ChineseCLIPVisionConfig",
+    "ChineseCLIPPreTrainedModel",
+    "ChineseCLIPModel",
+    "ChineseCLIPTextModel",
+    "ChineseCLIPVisionModel",
+]

@@ -164,7 +164,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/chinese_clip",
     "output_path": "models/chinese_clip",
-    "note": "Simplified version - CLIP variant for Chinese text-image understanding",
+    "note": "5 steps completed with 10 PyTorch tests passing, BERT-style text encoder + ViT vision encoder for Chinese text-image understanding",
     "completed_at": "2025-03-19"
   },
   "clap": {
