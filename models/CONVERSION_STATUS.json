@@ -257,5 +257,12 @@
     "output_path": "models/electra",
     "note": "5 steps completed with 10 PyTorch tests passing, discriminator-based pretraining model",
     "completed_at": "2025-03-19"
+  },
+  "ernie": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/ernie",
+    "output_path": "models/ernie",
+    "note": "5 steps completed with 12 PyTorch tests passing, Baidu's Chinese NLP model with task type embeddings",
+    "completed_at": "2025-03-19"
   }
 }
