@@ -229,5 +229,12 @@
     "output_path": "models/deberta",
     "note": "5 steps completed with 9 PyTorch tests passing, BERT-like model with disentangled attention",
     "completed_at": "2025-03-19"
+  },
+  "detr": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/detr",
+    "output_path": "models/detr",
+    "note": "5 steps completed with 8 PyTorch tests passing, end-to-end object detection model with transformer",
+    "completed_at": "2025-03-19"
   }
 }
