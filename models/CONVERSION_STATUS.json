@@ -264,5 +264,12 @@
     "output_path": "models/ernie",
     "note": "5 steps completed with 12 PyTorch tests passing, Baidu's Chinese NLP model with task type embeddings",
     "completed_at": "2025-03-19"
+  },
+  "falcon": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/falcon",
+    "output_path": "models/falcon",
+    "note": "5 steps completed with 10 PyTorch tests passing, open-source LLM with GQA and RoPE",
+    "completed_at": "2025-03-19"
   }
 }
