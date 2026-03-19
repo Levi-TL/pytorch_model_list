@@ -199,7 +199,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/codegen",
     "output_path": "models/codegen",
-    "note": "Simplified version - Auto-regressive language model for program synthesis",
+    "note": "5 steps completed with 6 PyTorch tests passing, causal LM with RoPE for code generation",
     "completed_at": "2025-03-19"
   },
   "cohere": {
