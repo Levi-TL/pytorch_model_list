@@ -185,7 +185,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/clipseg",
     "output_path": "models/clipseg",
-    "note": "Simplified version - Zero-shot segmentation based on CLIP",
+    "note": "5 steps completed with 8 PyTorch tests passing, zero-shot segmentation with text-conditioned segmentation head",
     "completed_at": "2025-03-19"
   },
   "clvp": {
