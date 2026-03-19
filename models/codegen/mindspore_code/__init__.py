@@ -1,0 +1,1 @@
+"""CodeGen MindSpore model (simplified)"""

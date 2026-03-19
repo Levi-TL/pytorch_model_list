@@ -194,5 +194,26 @@
     "output_path": "models/clvp",
     "note": "Simplified version - Text-to-speech synthesis model",
     "completed_at": "2025-03-19"
+  },
+  "codegen": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/codegen",
+    "output_path": "models/codegen",
+    "note": "Simplified version - Auto-regressive language model for program synthesis",
+    "completed_at": "2025-03-19"
+  },
+  "cohere": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/cohere",
+    "output_path": "models/cohere",
+    "note": "Simplified version - Large language model for text generation",
+    "completed_at": "2025-03-19"
+  },
+  "cohere2": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/cohere2",
+    "output_path": "models/cohere2",
+    "note": "Simplified version - Improved Cohere language model",
+    "completed_at": "2025-03-19"
   }
 }

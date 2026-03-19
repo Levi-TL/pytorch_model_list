@@ -1,0 +1,1 @@
+"""Cohere MindSpore model (simplified)"""
