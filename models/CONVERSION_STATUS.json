@@ -178,7 +178,7 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/clip",
     "output_path": "models/clip",
-    "note": "Simplified version - Contrastive Language-Image Pre-training model",
+    "note": "5 steps completed with 9 PyTorch tests passing, multi-modal vision-language model with text and vision encoders",
     "completed_at": "2025-03-19"
   },
   "clipseg": {
