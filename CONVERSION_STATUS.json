@@ -1,0 +1,58 @@
+{
+  "models": {
+    "glm": {
+      "name": "GLM",
+      "description": "General Language Model from Tsinghua University",
+      "status": "completed",
+      "decoupling": {
+        "completed": true,
+        "path": "models/glm/decoupling_code/",
+        "files": [
+          "__init__.py",
+          "utils.py",
+          "configuration_glm.py",
+          "modeling_glm.py"
+        ],
+        "test_results": {
+          "pytorch_config_tests": "7 passed",
+          "pytorch_modeling_tests": "13 passed"
+        }
+      },
+      "mindspore": {
+        "completed": true,
+        "path": "models/glm/mindspore_code/",
+        "files": [
+          "__init__.py",
+          "utils.py",
+          "configuration_glm.py",
+          "modeling_glm.py"
+        ],
+        "test_results": {
+          "mindspore_config_tests": "7 passed",
+          "mindspore_modeling_tests": "13 passed"
+        }
+      },
+      "tests": {
+        "path": "models/glm/test_case/",
+        "files": [
+          "test_glm_config.py",
+          "test_glm_modeling.py",
+          "test_glm_mindspore_config.py",
+          "test_glm_mindspore_modeling.py",
+          "test_pytorch_mindspore_consistency.py"
+        ]
+      },
+      "features": [
+        "GLMConfig with all configuration parameters",
+        "GlmModel with embeddings and transformer layers",
+        "GlmForCausalLM for language modeling",
+        "Group Query Attention (GQA)",
+        "Rotary Position Embedding (RoPE) with GLM's unique interleaved style",
+        "RMSNorm layer normalization",
+        "SwiGLU activation in MLP"
+      ],
+      "converted_by": "LLM",
+      "conversion_date": "2026-03-19"
+    }
+  }
+}
