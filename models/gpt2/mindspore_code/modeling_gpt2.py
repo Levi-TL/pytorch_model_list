@@ -1,7 +1,7 @@
 # Copyright 2018 GPT-2 model - decoupled MindSpore version (simplified)
 import math
 import mindspore
-import mindspore.nn as nn
+from mindspore import nn
 from mindspore import mint
 
 from utils import (
@@ -14,15 +14,14 @@ from configuration_gpt2 import GPT2Config
 logger = logging.get_logger(__name__)
 
 class GPT2Model(PreTrainedModel):
-    """Simplified GPT-2 base model for MindSpore"""
+    """Simplified GPT-2 base model for MindSpore using mint"""
     config_class = GPT2Config
     
     def __init__(self, config):
         super().__init__(config)
-        # Simplified - just embeddings and final layernorm
-        self.wte = nn.Embedding(config.vocab_size, config.n_embd)
-        self.wpe = nn.Embedding(config.n_positions, config.n_embd)
-        self.ln_f = nn.LayerNorm((config.n_embd,), epsilon=config.layer_norm_epsilon)
+        # Simplified - just embeddings
+        self.wte = mint.nn.Embedding(config.vocab_size, config.n_embd)
+        self.wpe = mint.nn.Embedding(config.n_positions, config.n_embd)
         self.post_init()
 
     def post_init(self):
@@ -39,7 +38,6 @@ class GPT2Model(PreTrainedModel):
         inputs_embeds = self.wte(input_ids)
         position_embeds = self.wpe(position_ids)
         hidden_states = inputs_embeds + position_embeds
-        hidden_states = self.ln_f(hidden_states)
         
         return BaseModelOutputWithPastAndCrossAttentions(
             last_hidden_state=hidden_states,

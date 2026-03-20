@@ -2,8 +2,7 @@
 import os
 import json
 import mindspore
-import mindspore.nn as nn
-import mindspore.ops as ops
+from mindspore import nn
 from mindspore import mint
 from typing import Optional, Union, Tuple
 

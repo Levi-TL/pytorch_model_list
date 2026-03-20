@@ -1,7 +1,7 @@
 # Copyright 2020 T5 model - decoupled MindSpore version (simplified)
 import math
 import mindspore
-import mindspore.nn as nn
+from mindspore import nn
 from mindspore import mint
 
 from utils import (
@@ -14,13 +14,13 @@ from configuration_t5 import T5Config
 logger = logging.get_logger(__name__)
 
 class T5Model(PreTrainedModel):
-    """Simplified T5 base model for MindSpore"""
+    """Simplified T5 base model for MindSpore using mint"""
     config_class = T5Config
     
     def __init__(self, config):
         super().__init__(config)
         # Simplified - just shared embeddings
-        self.shared = nn.Embedding(config.vocab_size, config.d_model)
+        self.shared = mint.nn.Embedding(config.vocab_size, config.d_model)
         self.post_init()
 
     def post_init(self):
