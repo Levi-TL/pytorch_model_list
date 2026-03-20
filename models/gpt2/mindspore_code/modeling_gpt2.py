@@ -2,9 +2,7 @@
 import math
 import mindspore
 import mindspore.nn as nn
-import mindspore.ops as ops
-import mindspore.numpy as mnp
-from mindspore import Tensor, Parameter
+from mindspore import mint
 
 from utils import (
     PreTrainedModel, PreTrainedConfig,
@@ -35,7 +33,7 @@ class GPT2Model(PreTrainedModel):
         
         # Create position_ids if not provided
         if position_ids is None:
-            position_ids = mnp.arange(seq_length, dtype=mindspore.int32)
+            position_ids = mint.arange(seq_length, dtype=mindspore.int32)
             position_ids = position_ids.broadcast_to((batch_size, seq_length))
         
         inputs_embeds = self.wte(input_ids)
