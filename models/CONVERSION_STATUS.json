@@ -299,5 +299,12 @@
     "output_path": "models/glm",
     "note": "5 steps completed with 13 PyTorch tests passing, Tsinghua model with GQA and SwiGLU",
     "completed_at": "2025-03-19"
+  },
+  "gpt2": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/gpt2",
+    "output_path": "models/gpt2",
+    "note": "5 steps completed with 9 PyTorch tests passing, OpenAI GPT-2 with causal attention",
+    "completed_at": "2025-03-19"
   }
 }
