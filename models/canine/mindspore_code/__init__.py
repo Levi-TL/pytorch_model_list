@@ -1,1 +1,45 @@
-"""canine MindSpore model (simplified)"""
+"""CANINE model for MindSpore."""
+
+from .configuration_canine import CanineConfig
+from .modeling_canine import (
+    CanineModel,
+    CaninePreTrainedModel,
+    CanineForSequenceClassification,
+    CanineForMultipleChoice,
+    CanineForTokenClassification,
+    CanineForQuestionAnswering,
+    CanineModelOutputWithPooling,
+    CanineEmbeddings,
+    CharactersToMolecules,
+    ConvProjection,
+    CanineSelfAttention,
+    CanineSelfOutput,
+    CanineAttention,
+    CanineIntermediate,
+    CanineOutput,
+    CanineLayer,
+    CanineEncoder,
+    CaninePooler,
+)
+
+__all__ = [
+    "CanineConfig",
+    "CanineModel",
+    "CaninePreTrainedModel",
+    "CanineForSequenceClassification",
+    "CanineForMultipleChoice",
+    "CanineForTokenClassification",
+    "CanineForQuestionAnswering",
+    "CanineModelOutputWithPooling",
+    "CanineEmbeddings",
+    "CharactersToMolecules",
+    "ConvProjection",
+    "CanineSelfAttention",
+    "CanineSelfOutput",
+    "CanineAttention",
+    "CanineIntermediate",
+    "CanineOutput",
+    "CanineLayer",
+    "CanineEncoder",
+    "CaninePooler",
+]

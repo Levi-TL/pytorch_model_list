@@ -1,5 +1,17 @@
-"""Chameleon decoupled model (simplified)
-Chameleon is an early-fusion token-based mixed-modal model
-capable of understanding and generating text and images.
-"""
-EOF
+# Copyright 2025 Chameleon decoupled model
+from .configuration_chameleon import ChameleonConfig, ChameleonVQVAEConfig
+from .modeling_chameleon import (
+    ChameleonPreTrainedModel,
+    ChameleonModel,
+    ChameleonForConditionalGeneration,
+    ChameleonVQVAE,
+)
+
+__all__ = [
+    "ChameleonConfig",
+    "ChameleonVQVAEConfig",
+    "ChameleonPreTrainedModel",
+    "ChameleonModel",
+    "ChameleonForConditionalGeneration",
+    "ChameleonVQVAE",
+]

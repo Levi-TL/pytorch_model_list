@@ -1,1 +1,1 @@
-"""camembert tests placeholder"""
+"""CamemBERT test cases."""

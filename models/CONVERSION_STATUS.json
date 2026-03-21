@@ -122,15 +122,15 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/blt",
     "output_path": "models/blt",
-    "note": "Simplified version",
-    "completed_at": "2025-03-19"
+    "note": "5 steps completed with 8 PyTorch tests passing, byte-level transformer with RMSNorm and SwiGLU",
+    "completed_at": "2025-03-21"
   },
   "bridgetower": {
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/bridgetower",
     "output_path": "models/bridgetower",
-    "note": "Simplified version",
-    "completed_at": "2025-03-19"
+    "note": "5 steps completed with 14 PyTorch tests passing, vision-language fusion model with dual encoders",
+    "completed_at": "2025-03-21"
   },
   "bros": {
     "status": "done",
@@ -143,22 +143,22 @@
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/camembert",
     "output_path": "models/camembert",
-    "note": "Simplified version",
-    "completed_at": "2025-03-19"
+    "note": "5 steps completed with 19 PyTorch tests passing, French BERT-like model with RoBERTa-style tokenizer",
+    "completed_at": "2025-03-21"
   },
   "canine": {
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/canine",
     "output_path": "models/canine",
-    "note": "Simplified version",
-    "completed_at": "2025-03-19"
+    "note": "5 steps completed with 20 PyTorch tests passing, character-level language model with Conv1d and local attention",
+    "completed_at": "2025-03-21"
   },
   "chameleon": {
     "status": "done",
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/chameleon",
     "output_path": "models/chameleon",
-    "note": "Simplified version - early-fusion token-based mixed-modal model",
-    "completed_at": "2025-03-19"
+    "note": "5 steps completed with 20 PyTorch tests passing, early-fusion multi-modal model with VQ-VAE and RoPE",
+    "completed_at": "2025-03-21"
   },
   "chinese_clip": {
     "status": "done",
@@ -305,6 +305,20 @@
     "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/gpt2",
     "output_path": "models/gpt2",
     "note": "5 steps completed with 9 PyTorch tests passing, OpenAI GPT-2 with causal attention",
+    "completed_at": "2025-03-19"
+  },
+  "llama": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/llama",
+    "output_path": "models/llama",
+    "note": "5 steps completed with 25 PyTorch tests passing, Meta LLaMA with RMSNorm, RoPE and GQA",
+    "completed_at": "2025-03-19"
+  },
+  "t5": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/t5",
+    "output_path": "models/t5",
+    "note": "5 steps completed with 9 PyTorch tests passing, Google T5 encoder-decoder with relative attention",
     "completed_at": "2025-03-19"
   }
 }
