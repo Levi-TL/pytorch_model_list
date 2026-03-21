@@ -320,5 +320,26 @@
     "output_path": "models/t5",
     "note": "5 steps completed with 9 PyTorch tests passing, Google T5 encoder-decoder with relative attention",
     "completed_at": "2025-03-19"
+  },
+  "audioflamingo3": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/audioflamingo3",
+    "output_path": "models/audioflamingo3",
+    "note": "5 steps completed with 13 PyTorch tests passing, NVIDIA audio encoder with Conv1d and Transformer",
+    "completed_at": "2025-03-21"
+  },
+  "autoformer": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/autoformer",
+    "output_path": "models/autoformer",
+    "note": "5 steps completed with 30 PyTorch tests passing, time series forecasting with AutoCorrelation attention",
+    "completed_at": "2025-03-21"
+  },
+  "aya_vision": {
+    "status": "done",
+    "source_path": "/home/leiwei/leiwei/modelcode/transformers/src/transformers/models/aya_vision",
+    "output_path": "models/aya_vision",
+    "note": "5 steps completed with 22 PyTorch tests passing, Cohere multimodal vision-language model with SigLIP",
+    "completed_at": "2025-03-21"
   }
 }
