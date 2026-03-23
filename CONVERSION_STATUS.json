@@ -53,6 +53,60 @@
       ],
       "converted_by": "LLM",
       "conversion_date": "2026-03-19"
+    },
+    "llama": {
+      "name": "LLaMA",
+      "description": "Meta's open-source large language model with RMSNorm, RoPE, and Grouped Query Attention",
+      "status": "completed",
+      "decoupling": {
+        "completed": true,
+        "path": "models/llama/decoupling_code/",
+        "files": [
+          "__init__.py",
+          "utils.py",
+          "configuration_llama.py",
+          "modeling_llama.py"
+        ],
+        "test_results": {
+          "pytorch_config_tests": "10 passed",
+          "pytorch_modeling_tests": "25 passed"
+        }
+      },
+      "mindspore": {
+        "completed": true,
+        "path": "models/llama/mindspore_code/",
+        "files": [
+          "__init__.py",
+          "utils.py",
+          "configuration_llama.py",
+          "modeling_llama.py"
+        ],
+        "test_results": {
+          "mindspore_config_tests": "pending",
+          "mindspore_modeling_tests": "pending"
+        }
+      },
+      "tests": {
+        "path": "models/llama/test_case/",
+        "files": [
+          "test_llama_config.py",
+          "test_llama_modeling.py",
+          "test_llama_mindspore_config.py",
+          "test_llama_mindspore_modeling.py",
+          "test_pytorch_mindspore_consistency.py"
+        ]
+      },
+      "features": [
+        "LlamaConfig with all configuration parameters",
+        "LlamaModel with embeddings, decoder layers, and final norm",
+        "RMSNorm instead of LayerNorm",
+        "Rotary Position Embedding (RoPE)",
+        "Grouped Query Attention (GQA) support",
+        "SwiGLU activation in MLP",
+        "Pre-normalization architecture"
+      ],
+      "converted_by": "LLM",
+      "conversion_date": "2026-03-20"
     }
   }
 }
