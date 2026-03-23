@@ -110,12 +110,45 @@ description: Converts PyTorch model code to MindSpore by direct LLM-driven edits
 | `nn.CrossEntropyLoss` | `mint.nn.CrossEntropyLoss()` | `nn.CrossEntropyLoss` | 相同 |
 | `nn.Softmax` | `mint.nn.Softmax(dim=-1)` 或 `mint.nn.functional.softmax` | `nn.Softmax` | 相同 |
 
-**激活函数必须使用 mint.nn.functional**：
-- ✅ `mint.nn.functional.gelu(x)` 
-- ✅ `mint.nn.functional.relu(x)`
-- ✅ `mint.nn.functional.softmax(x, dim=-1)`
-- ❌ `mint.gelu`（不存在）
-- ❌ `ops.gelu`（不符合规范）
+**激活函数必须使用 mint.nn.functional（严禁直接使用 mint.xx）**：
+
+PyTorch 中 `torch.nn.functional.xx`（通常别名为 `F.xx`）必须映射到 MindSpore 的 `mindspore.mint.nn.functional.xx`：
+
+```python
+# PyTorch 风格
+import torch.nn.functional as F
+x = F.gelu(x)
+x = F.relu(x)
+x = F.softmax(x, dim=-1)
+
+# ✅ 正确的 MindSpore 映射
+import mindspore.mint.nn.functional as F
+x = F.gelu(x)
+x = F.relu(x)
+x = F.softmax(x, dim=-1)
+
+# 或者使用完整路径
+x = mint.nn.functional.gelu(x)
+```
+
+**严禁以下错误用法**（这些接口不存在）：
+- ❌ `mint.gelu(x)` - 不存在
+- ❌ `mint.relu(x)` - 不存在
+- ❌ `mint.silu(x)` - 不存在
+- ❌ `mint.softmax(x)` - 不存在
+- ❌ `ops.gelu(x)` - 不符合规范
+
+**激活函数映射表**：
+
+| PyTorch (F.xx) | 正确用法（必须） | 错误用法（禁止） |
+|---------------|-----------------|-----------------|
+| `F.gelu` | `mint.nn.functional.gelu` | `mint.gelu` |
+| `F.relu` | `mint.nn.functional.relu` | `mint.relu` |
+| `F.silu` / `F.swish` | `mint.nn.functional.silu` | `mint.silu` |
+| `F.softmax` | `mint.nn.functional.softmax` | `mint.softmax` |
+| `F.tanh` | `mint.nn.functional.tanh` | `mint.tanh` |
+| `F.sigmoid` | `mint.nn.functional.sigmoid` | `mint.sigmoid` |
+| `F.dropout` | `mint.nn.functional.dropout` | - |
 
 **必须导入 mint 的检查**：
 ```python
@@ -237,7 +270,7 @@ models/<model>/
 - [ ] **层接口统一检查**：没有直接使用 `nn.Embedding`、`nn.LayerNorm`、`nn.Dropout`、`nn.Linear`（必须用 `mint.nn`）
 - [ ] **Dropout 参数检查**：所有 `mint.nn.Dropout` 使用 `p=` 参数（如 `p=config.dropout`），而非 `keep_prob=`
 - [ ] **LayerNorm 参数检查**：`mint.nn.LayerNorm` 使用 `eps=` 参数，而非 `epsilon=`
-- [ ] **激活函数检查**：使用 `mint.nn.functional.gelu/relu/softmax`，而非 `mint.gelu` 或 `ops.gelu`
+- [ ] **激活函数检查**：使用 `mint.nn.functional.xx`（如 `F.gelu`、`F.relu`），而非 `mint.gelu`、`mint.relu`（这些接口不存在）
 - [ ] **张量操作检查**：使用 `mint.matmul/transpose/cat/zeros/ones`，而非 `ops.xxx`
 - [ ] **torch 清零检查**：`rg "torch\.|import torch|from torch" mindspore_code/` 无匹配
 - [ ] **forward 改名检查**：`rg "def forward\(" mindspore_code/` 无匹配
@@ -268,8 +301,8 @@ grep -E "\bnn\.(Embedding|LayerNorm|Dropout|Linear|Conv1d|Conv2d|AvgPool1d|Multi
 # 3. Dropout 参数检查（应为空）
 grep -E "mint\.nn\.Dropout\([^)]*keep_prob" models/<model>/mindspore_code/
 
-# 4. 激活函数检查（应为空）
-grep -E "\bmint\.(gelu|relu|softmax)\(" models/<model>/mindspore_code/
+# 4. 激活函数检查（应为空）- 检查是否错误使用 mint.gelu/mint.relu 等（必须用 mint.nn.functional）
+grep -E "\bmint\.(gelu|relu|silu|swish|tanh|sigmoid|softmax|dropout)\(" models/<model>/mindspore_code/
 
 # 5. ops 混用检查（应为空）
 grep -E "\bops\.(matmul|transpose|cat|zeros|ones|softmax|gelu|relu)" models/<model>/mindspore_code/

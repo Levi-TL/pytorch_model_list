@@ -83,14 +83,14 @@ class PreTrainedModel(nn.Cell):
                 )
 
 
-# Activation functions
+# Activation functions - all must use mint.nn.functional
 ACT2FN = {
-    "gelu": mint.gelu,
-    "relu": mint.relu,
-    "silu": mint.silu,
-    "swish": mint.silu,
-    "tanh": mint.tanh,
-    "sigmoid": mint.sigmoid,
+    "gelu": mint.nn.functional.gelu,
+    "relu": mint.nn.functional.relu,
+    "silu": mint.nn.functional.silu,
+    "swish": mint.nn.functional.silu,
+    "tanh": mint.nn.functional.tanh,
+    "sigmoid": mint.nn.functional.sigmoid,
 }
 
 
