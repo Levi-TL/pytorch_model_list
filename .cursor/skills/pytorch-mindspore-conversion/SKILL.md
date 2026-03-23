@@ -92,6 +92,40 @@ description: Converts PyTorch model code to MindSpore by direct LLM-driven edits
 | masked_scatter | `tensor.masked_scatter(mask, source)` | 自定义 `masked_scatter` 函数 |
 | 导入 | `from mindspore import nn, mint` | 仅用 `ops` 替代 `mint` |
 
+**⚠️ 关键：nn 层必须统一使用 mint.nn（不得混用）**
+
+以下层**必须**使用 `mint.nn`，禁止直接使用 `nn`：
+
+| PyTorch 层 | 正确用法（必须） | 错误用法（禁止） | 参数差异说明 |
+|------------|-----------------|-----------------|-------------|
+| `nn.Embedding` | `mint.nn.Embedding(num, dim)` | `nn.Embedding` | 相同 |
+| `nn.Linear` | `mint.nn.Linear(in, out, bias=True)` | `nn.Dense`、`nn.Linear` | 使用 `bias` 而非 `has_bias` |
+| `nn.LayerNorm` | `mint.nn.LayerNorm((shape,), eps=1e-5)` | `nn.LayerNorm` | 使用 `eps` 而非 `epsilon` |
+| `nn.Dropout` | `mint.nn.Dropout(p=0.1)` | `nn.Dropout(keep_prob=0.9)` | 使用 `p`（丢弃概率），而非 `keep_prob` |
+| `nn.Conv1d` | `mint.nn.Conv1d(in, out, kernel, ...)` | `nn.Conv1d` | MindSpore 为 4D 输入，需注意 reshape |
+| `nn.Conv2d` | `mint.nn.Conv2d(in, out, kernel, ...)` | `nn.Conv2d` | 相同 |
+| `nn.AvgPool1d` | `mint.nn.AvgPool1d(kernel, stride)` | `nn.AvgPool1d` | 相同 |
+| `nn.MultiheadAttention` | `mint.nn.MultiheadAttention(embed_dim, num_heads)` | `nn.MultiheadAttention` | 相同 |
+| `nn.Sequential` | `mint.nn.Sequential(*layers)` | `nn.SequentialCell` | 使用 `Sequential` 而非 `SequentialCell` |
+| `nn.CrossEntropyLoss` | `mint.nn.CrossEntropyLoss()` | `nn.CrossEntropyLoss` | 相同 |
+| `nn.Softmax` | `mint.nn.Softmax(dim=-1)` 或 `mint.nn.functional.softmax` | `nn.Softmax` | 相同 |
+
+**激活函数必须使用 mint.nn.functional**：
+- ✅ `mint.nn.functional.gelu(x)` 
+- ✅ `mint.nn.functional.relu(x)`
+- ✅ `mint.nn.functional.softmax(x, dim=-1)`
+- ❌ `mint.gelu`（不存在）
+- ❌ `ops.gelu`（不符合规范）
+
+**必须导入 mint 的检查**：
+```python
+# ✅ 正确
+from mindspore import nn, mint
+
+# ❌ 错误（会导致使用 nn.Embedding 等非 mint 接口）
+from mindspore import nn
+```
+
 **一对一映射**（必须遵守）：
 - 源文件 N 个类 → 目标文件 N 个类；N 个方法 → N 个方法
 - 不删除、不合并类或方法； docstring 结构保留，仅将其中 torch 相关表述改为 Tensor/MindSpore
@@ -192,3 +226,59 @@ models/<model>/
 | 未生成 MindSpore 测例或一致性测例 | 检查 `test_case/` 是否包含 `test_*_mindspore_config.py`、`test_*_mindspore_modeling.py`、`test_pytorch_mindspore_consistency.py` | 在步骤 4 中补全上述 3 个文件（若步骤 2 已生成 1–2，则共 5 个文件齐全） |
 
 完成步骤 3 后**必须**运行一次校验命令；完成步骤 4 后**必须**确认 5 个测试文件均存在，再进入步骤 5。
+
+---
+
+## 附录：转换完成自检清单（必须全部勾选）
+
+**步骤 3 结束时（转换完成）必须执行：**
+
+- [ ] **mint 导入检查**：所有 `from mindspore import nn` 已改为 `from mindspore import nn, mint`
+- [ ] **层接口统一检查**：没有直接使用 `nn.Embedding`、`nn.LayerNorm`、`nn.Dropout`、`nn.Linear`（必须用 `mint.nn`）
+- [ ] **Dropout 参数检查**：所有 `mint.nn.Dropout` 使用 `p=` 参数（如 `p=config.dropout`），而非 `keep_prob=`
+- [ ] **LayerNorm 参数检查**：`mint.nn.LayerNorm` 使用 `eps=` 参数，而非 `epsilon=`
+- [ ] **激活函数检查**：使用 `mint.nn.functional.gelu/relu/softmax`，而非 `mint.gelu` 或 `ops.gelu`
+- [ ] **张量操作检查**：使用 `mint.matmul/transpose/cat/zeros/ones`，而非 `ops.xxx`
+- [ ] **torch 清零检查**：`rg "torch\.|import torch|from torch" mindspore_code/` 无匹配
+- [ ] **forward 改名检查**：`rg "def forward\(" mindspore_code/` 无匹配
+
+**步骤 4 结束时（测试生成完成）必须执行：**
+
+- [ ] **测试文件齐全**：`test_case/` 包含 5 个文件（config/modeling/mindspore_config/mindspore_modeling/consistency）
+- [ ] **PyTorch 测试通过**：`pytest test_case -m pytorch` 全部通过
+- [ ] **MindSpore 测试运行**：`pytest test_case -m mindspore` 已运行（失败需记录原因）
+- [ ] **一致性测试运行**：`pytest test_case -m consistency` 已运行
+
+**步骤 5 结束时（验证完成）必须执行：**
+
+- [ ] **状态更新**：`CONVERSION_STATUS.json` 已更新该模型状态为 "done"
+- [ ] **代码提交**：所有更改已 `git add` 并 `git commit`
+
+---
+
+**快速自检命令**（步骤 3 结束前必须全部通过）：
+
+```bash
+# 1. mint 导入检查（应为空）
+grep -r "from mindspore import nn$" models/<model>/mindspore_code/
+
+# 2. nn 层混用检查（应为空）
+grep -E "\bnn\.(Embedding|LayerNorm|Dropout|Linear|Conv1d|Conv2d|AvgPool1d|MultiheadAttention|SequentialCell|CrossEntropyLoss)\(" models/<model>/mindspore_code/ | grep -v "mint\.nn"
+
+# 3. Dropout 参数检查（应为空）
+grep -E "mint\.nn\.Dropout\([^)]*keep_prob" models/<model>/mindspore_code/
+
+# 4. 激活函数检查（应为空）
+grep -E "\bmint\.(gelu|relu|softmax)\(" models/<model>/mindspore_code/
+
+# 5. ops 混用检查（应为空）
+grep -E "\bops\.(matmul|transpose|cat|zeros|ones|softmax|gelu|relu)" models/<model>/mindspore_code/
+
+# 6. torch 残留检查（应为空）
+rg "torch\.|import torch|from torch" models/<model>/mindspore_code/
+
+# 7. forward 残留检查（应为空）
+rg "def forward\(" models/<model>/mindspore_code/
+```
+
+以上 7 项检查**必须全部为空**方可进入步骤 4。若任一项有输出，返回步骤 3 修复。
