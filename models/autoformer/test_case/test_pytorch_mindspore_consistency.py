@@ -1,6 +1,7 @@
 # Copyright 2025 Autoformer PyTorch vs MindSpore consistency tests
 import sys
 import os
+import importlib.util
 import pytest
 import numpy as np
 
@@ -9,8 +10,6 @@ decoupling_code_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "
 mindspore_code_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "mindspore_code"))
 if decoupling_code_path not in sys.path:
     sys.path.insert(0, decoupling_code_path)
-if mindspore_code_path not in sys.path:
-    sys.path.insert(0, mindspore_code_path)
 
 # Import PyTorch modules
 import configuration_autoformer as pt_config
@@ -19,11 +18,26 @@ import utils as pt_utils
 
 # Try to import MindSpore modules
 try:
-    import configuration_autoformer as ms_config
-    import modeling_autoformer as ms_modeling
-    import utils as ms_utils
     import mindspore
     from mindspore import mint
+
+    def _load_module(module_name, file_path):
+        spec = importlib.util.spec_from_file_location(module_name, file_path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    ms_utils = _load_module("autoformer_ms_utils", os.path.join(mindspore_code_path, "utils.py"))
+    # Ensure intra-module import `import utils` resolves to mindspore utils.
+    sys.modules["utils"] = ms_utils
+    ms_config = _load_module(
+        "autoformer_ms_configuration_autoformer",
+        os.path.join(mindspore_code_path, "configuration_autoformer.py"),
+    )
+    ms_modeling = _load_module(
+        "autoformer_ms_modeling_autoformer",
+        os.path.join(mindspore_code_path, "modeling_autoformer.py"),
+    )
     MINDSPORE_AVAILABLE = True
 except ImportError:
     MINDSPORE_AVAILABLE = False

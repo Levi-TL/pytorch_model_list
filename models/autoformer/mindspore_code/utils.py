@@ -307,7 +307,7 @@ class StudentTOutput:
         # Simplified - return params for loss computation
         # MindSpore doesn't have built-in StudentT distribution
         # We'll use Gaussian approximation
-        df, loc_param, scale_param = mint.chunk(params, 3, axis=-1)
+        df, loc_param, scale_param = mint.chunk(params, 3, dim=-1)
         df = 2.0 + mint.nn.functional.softplus(df)
         if loc is not None:
             loc_param = loc_param + loc[:, None, :] if loc.ndim == 2 else loc_param + loc
@@ -331,7 +331,7 @@ class NormalOutput:
         return mint.nn.Linear(feature_size, 2 * self.dim)
 
     def distribution(self, params, loc=None, scale=None):
-        loc_param, scale_param = mint.chunk(params, 2, axis=-1)
+        loc_param, scale_param = mint.chunk(params, 2, dim=-1)
         if loc is not None:
             loc_param = loc_param + loc[:, None, :] if loc.ndim == 2 else loc_param + loc
         if scale is not None:
@@ -352,7 +352,7 @@ class NegativeBinomialOutput:
         return mint.nn.Linear(feature_size, 2 * self.dim)
 
     def distribution(self, params, loc=None, scale=None):
-        total_count, logits = mint.chunk(params, 2, axis=-1)
+        total_count, logits = mint.chunk(params, 2, dim=-1)
         total_count = mint.nn.functional.softplus(total_count)
         return {
             'total_count': total_count.squeeze(-1),

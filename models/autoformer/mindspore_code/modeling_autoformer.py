@@ -69,7 +69,7 @@ class AutoformerFeatureEmbedder(nn.Cell):
 
     def construct(self, features: mindspore.Tensor) -> mindspore.Tensor:
         if self.num_features > 1:
-            cat_feature_slices = mint.chunk(features, self.num_features, axis=-1)
+            cat_feature_slices = mint.chunk(features, self.num_features, dim=-1)
         else:
             cat_feature_slices = [features]
 
@@ -78,7 +78,7 @@ class AutoformerFeatureEmbedder(nn.Cell):
                 embed(cat_feature_slice.squeeze(-1))
                 for embed, cat_feature_slice in zip(self.embedders, cat_feature_slices)
             ],
-            axis=-1,
+            dim=-1,
         )
 
 
@@ -94,11 +94,11 @@ class AutoformerStdScaler(nn.Cell):
     def construct(
         self, data: mindspore.Tensor, observed_indicator: mindspore.Tensor
     ) -> Tuple[mindspore.Tensor, mindspore.Tensor, mindspore.Tensor]:
-        denominator = observed_indicator.sum(self.dim, keepdims=self.keepdim)
+        denominator = observed_indicator.sum(self.dim, keepdim=self.keepdim)
         denominator = mint.clamp(denominator, min=1.0)
-        loc = (data * observed_indicator).sum(self.dim, keepdims=self.keepdim) / denominator
+        loc = (data * observed_indicator).sum(self.dim, keepdim=self.keepdim) / denominator
 
-        variance = (((data - loc) * observed_indicator) ** 2).sum(self.dim, keepdims=self.keepdim) / denominator
+        variance = (((data - loc) * observed_indicator) ** 2).sum(self.dim, keepdim=self.keepdim) / denominator
         scale = mint.sqrt(variance + self.minimum_scale)
         return (data - loc) / scale, loc, scale
 
@@ -116,15 +116,15 @@ class AutoformerMeanScaler(nn.Cell):
     def construct(
         self, data: mindspore.Tensor, observed_indicator: mindspore.Tensor
     ) -> Tuple[mindspore.Tensor, mindspore.Tensor, mindspore.Tensor]:
-        ts_sum = (data * observed_indicator).abs().sum(self.dim, keepdims=True)
-        num_observed = observed_indicator.sum(self.dim, keepdims=True)
+        ts_sum = (data * observed_indicator).abs().sum(self.dim, keepdim=True)
+        num_observed = observed_indicator.sum(self.dim, keepdim=True)
 
         scale = ts_sum / mint.clamp(num_observed, min=1)
 
         if self.default_scale is None:
             batch_sum = ts_sum.sum(axis=0)
             batch_observations = mint.clamp(num_observed.sum(0), min=1)
-            default_scale = mint.squeeze(batch_sum / batch_observations)
+            default_scale = (batch_sum / batch_observations).squeeze()
         else:
             default_scale = self.default_scale * mint.ones_like(scale)
 
@@ -149,8 +149,8 @@ class AutoformerNOPScaler(nn.Cell):
     def construct(
         self, data: mindspore.Tensor, observed_indicator: mindspore.Tensor = None
     ) -> Tuple[mindspore.Tensor, mindspore.Tensor, mindspore.Tensor]:
-        scale = mint.ones_like(data).mean(axis=self.dim, keepdims=self.keepdim)
-        loc = mint.zeros_like(data).mean(axis=self.dim, keepdims=self.keepdim)
+        scale = mint.ones_like(data).mean(axis=self.dim, keep_dims=self.keepdim)
+        loc = mint.zeros_like(data).mean(axis=self.dim, keep_dims=self.keepdim)
         return data, loc, scale
 
 
@@ -164,7 +164,7 @@ def weighted_average(input_tensor: mindspore.Tensor, weights: mindspore.Tensor =
         sum_weights = mint.clamp(weights.sum(axis=dim) if dim else weights.sum(), min=1.0)
         return (weighted_tensor.sum(axis=dim) if dim else weighted_tensor.sum()) / sum_weights
     else:
-        return input_tensor.mean(axis=dim)
+        return input_tensor.mean(dim=dim)
 
 
 def nll(input_dist, target: mindspore.Tensor) -> mindspore.Tensor:
@@ -236,9 +236,9 @@ class AutoformerSeriesDecompositionLayer(nn.Cell):
         num_of_pads = (self.kernel_size - 1) // 2
         front = x[:, 0:1, :].tile((1, num_of_pads, 1))
         end = x[:, -1:, :].tile((1, num_of_pads, 1))
-        x_padded = mint.cat([front, x, end], axis=1)
+        x_padded = mint.cat([front, x, end], dim=1)
 
-        x_trend = self.avg(x_padded.swapaxes(0, 2)).swapaxes(0, 2)
+        x_trend = self.avg(x_padded.swapaxes(1, 2)).swapaxes(1, 2)
         x_seasonal = x - x_trend
         return x_seasonal, x_trend
 
@@ -252,7 +252,7 @@ class AutoformerLayernorm(nn.Cell):
 
     def construct(self, x):
         x_hat = self.layernorm(x)
-        bias = mint.mean(x_hat, axis=1).expand_dims(1).tile((1, x.shape[1], 1))
+        bias = mint.mean(x_hat, dim=1).expand_dims(1).tile((1, x.shape[1], 1))
         return x_hat - bias
 
 
@@ -346,10 +346,10 @@ class AutoformerAttention(nn.Cell):
         queries_time_length = query_states.shape[1]
         values_time_length = value_states.shape[1]
         if queries_time_length > values_time_length:
-            query_states = query_states[:, :(queries_time_length - values_time_length), :]
-            zeros = mint.zeros_like(query_states)
-            value_states = mint.cat([value_states, zeros], axis=1)
-            key_states = mint.cat([key_states, zeros], axis=1)
+            pad_len = queries_time_length - values_time_length
+            zeros = mint.zeros((value_states.shape[0], pad_len, value_states.shape[2]), dtype=value_states.dtype)
+            value_states = mint.cat([value_states, zeros], dim=1)
+            key_states = mint.cat([key_states, zeros], dim=1)
         else:
             value_states = value_states[:, :queries_time_length, :]
             key_states = key_states[:, :queries_time_length, :]
@@ -359,7 +359,7 @@ class AutoformerAttention(nn.Cell):
         if attention_mask is not None:
             attn_weights = attn_weights + attention_mask
 
-        attn_weights = mint.nn.functional.softmax(attn_weights, axis=-1, dtype=mindspore.float32)
+        attn_weights = mint.nn.functional.softmax(attn_weights, dim=-1, dtype=mindspore.float32)
         attn_output = mint.matmul(attn_weights, value_states)
 
         attn_output = attn_output.reshape(bsz, self.num_heads, tgt_len, self.head_dim)
@@ -467,9 +467,8 @@ class AutoformerDecoderLayer(GradientCheckpointingLayer):
             out_channels=config.feature_size,
             kernel_size=3,
             stride=1,
-            pad_mode="circular",
             padding=1,
-            has_bias=False,
+            bias=False,
         )
 
     def construct(
@@ -530,7 +529,7 @@ class AutoformerDecoderLayer(GradientCheckpointingLayer):
             residual_trend = trend1 + trend2 + trend3
         else:
             residual_trend = trend1 + trend3
-        residual_trend = self.trend_projection(residual_trend.swapaxes(0, 2)).swapaxes(0, 2)
+        residual_trend = self.trend_projection(residual_trend.swapaxes(1, 2)).swapaxes(1, 2)
         outputs = ((hidden_states, residual_trend),)
 
         if output_attentions:
@@ -806,7 +805,7 @@ class AutoformerModel(AutoformerPreTrainedModel):
             end_index = -lag_index if lag_index > 0 else None
             lagged_values.append(sequence[:, begin_index:end_index, ...])
 
-        return mint.stack(lagged_values, axis=-1)
+        return mint.stack(lagged_values, dim=-1)
 
     def create_network_inputs(
         self,
@@ -825,7 +824,7 @@ class AutoformerModel(AutoformerPreTrainedModel):
                     past_time_features[:, self._past_length - self.config.context_length :, ...],
                     future_time_features,
                 ),
-                axis=1,
+                dim=1,
             )
             if future_values is not None
             else past_time_features[:, self._past_length - self.config.context_length :, ...]
@@ -839,7 +838,7 @@ class AutoformerModel(AutoformerPreTrainedModel):
         _, loc, scale = self.scaler(context, observed_context)
 
         inputs = (
-            (mint.cat((past_values, future_values), axis=1) - loc) / scale
+            (mint.cat((past_values, future_values), dim=1) - loc) / scale
             if future_values is not None
             else (past_values - loc) / scale
         )
@@ -852,20 +851,20 @@ class AutoformerModel(AutoformerPreTrainedModel):
 
         log_abs_loc = loc.abs().log1p()
         log_scale = scale.log()
-        static_feat = mint.cat((log_abs_loc, log_scale), axis=1)
+        static_feat = mint.cat((log_abs_loc, log_scale), dim=1)
 
         if static_real_features is not None:
             if static_real_features.ndim == 1:
                 static_real_features = static_real_features.expand_dims(0)
-            static_feat = mint.cat((static_real_features, static_feat), axis=1)
+            static_feat = mint.cat((static_real_features, static_feat), dim=1)
         if static_categorical_features is not None:
             if static_categorical_features.ndim == 1:
                 static_categorical_features = static_categorical_features.expand_dims(0)
             embedded_cat = self.embedder(static_categorical_features)
-            static_feat = mint.cat((embedded_cat, static_feat), axis=1)
+            static_feat = mint.cat((embedded_cat, static_feat), dim=1)
         expanded_static_feat = static_feat.expand_dims(1).broadcast_to((-1, time_feat.shape[1], -1))
 
-        features = mint.cat((expanded_static_feat, time_feat), axis=-1)
+        features = mint.cat((expanded_static_feat, time_feat), dim=-1)
 
         subsequences_length = (
             self.config.context_length + self.config.prediction_length
@@ -925,7 +924,7 @@ class AutoformerModel(AutoformerPreTrainedModel):
                     transformer_inputs[:, : self.config.context_length, ...],
                     temporal_features[:, : self.config.context_length, ...],
                 ),
-                axis=-1,
+                dim=-1,
             )
             encoder_outputs = self.encoder(
                 inputs_embeds=enc_input,
@@ -945,9 +944,9 @@ class AutoformerModel(AutoformerPreTrainedModel):
                 transformer_inputs[:, : self.config.context_length, ...]
             )
             mean = (
-                mint.mean(transformer_inputs[:, : self.config.context_length, ...], axis=1)
+                mint.mean(transformer_inputs[:, : self.config.context_length, ...], dim=1)
                 .expand_dims(1)
-                .broadcast_to((-1, self.config.prediction_length, 1))
+                .broadcast_to((-1, self.config.prediction_length, transformer_inputs.shape[2]))
             )
             zeros = mint.zeros(
                 (transformer_inputs.shape[0], self.config.prediction_length, transformer_inputs.shape[2]),
@@ -956,17 +955,17 @@ class AutoformerModel(AutoformerPreTrainedModel):
 
             decoder_input = mint.cat(
                 (
-                    mint.cat((seasonal_input[:, -self.config.label_length :, ...], zeros), axis=1),
+                    mint.cat((seasonal_input[:, -self.config.label_length :, ...], zeros), dim=1),
                     temporal_features[:, self.config.context_length - self.config.label_length :, ...],
                 ),
-                axis=-1,
+                dim=-1,
             )
             trend_init = mint.cat(
                 (
-                    mint.cat((trend_input[:, -self.config.label_length :, ...], mean), axis=1),
+                    mint.cat((trend_input[:, -self.config.label_length :, ...], mean), dim=1),
                     temporal_features[:, self.config.context_length - self.config.label_length :, ...],
                 ),
-                axis=-1,
+                dim=-1,
             )
 
             enc_last_hidden = encoder_outputs.last_hidden_state if isinstance(encoder_outputs, BaseModelOutput) else encoder_outputs[0]
@@ -1164,10 +1163,10 @@ class AutoformerForPrediction(AutoformerPreTrainedModel):
             past_values.repeat_interleave(repeats=num_parallel_samples, axis=0) - repeated_loc
         ) / repeated_scale
 
-        time_features = mint.cat((past_time_features, future_time_features), axis=1)
+        time_features = mint.cat((past_time_features, future_time_features), dim=1)
 
         expanded_static_feat = static_feat.expand_dims(1).broadcast_to((-1, time_features.shape[1], -1))
-        features = mint.cat((expanded_static_feat, time_features), axis=-1)
+        features = mint.cat((expanded_static_feat, time_features), dim=-1)
         repeated_features = features.repeat_interleave(repeats=num_parallel_samples, axis=0)
 
         repeated_enc_last_hidden = enc_last_hidden.repeat_interleave(repeats=num_parallel_samples, axis=0)
@@ -1179,7 +1178,9 @@ class AutoformerForPrediction(AutoformerPreTrainedModel):
         reshaped_lagged_sequence = lagged_sequence.reshape(lags_shape[0], lags_shape[1], -1)
         seasonal_input, trend_input = self.model.decomposition_layer(reshaped_lagged_sequence)
 
-        mean = mint.mean(reshaped_lagged_sequence, axis=1).expand_dims(1).broadcast_to((-1, self.config.prediction_length, 1))
+        mean = mint.mean(reshaped_lagged_sequence, dim=1).expand_dims(1).broadcast_to(
+            (-1, self.config.prediction_length, reshaped_lagged_sequence.shape[2])
+        )
         zeros = mint.zeros(
             (reshaped_lagged_sequence.shape[0], self.config.prediction_length, reshaped_lagged_sequence.shape[2]),
             dtype=reshaped_lagged_sequence.dtype,
@@ -1187,17 +1188,17 @@ class AutoformerForPrediction(AutoformerPreTrainedModel):
 
         decoder_input = mint.cat(
             (
-                mint.cat((seasonal_input[:, -self.config.label_length :, ...], zeros), axis=1),
+                mint.cat((seasonal_input[:, -self.config.label_length :, ...], zeros), dim=1),
                 repeated_features[:, -self.config.prediction_length - self.config.label_length :, ...],
             ),
-            axis=-1,
+            dim=-1,
         )
         trend_init = mint.cat(
             (
-                mint.cat((trend_input[:, -self.config.label_length :, ...], mean), axis=1),
+                mint.cat((trend_input[:, -self.config.label_length :, ...], mean), dim=1),
                 repeated_features[:, -self.config.prediction_length - self.config.label_length :, ...],
             ),
-            axis=-1,
+            dim=-1,
         )
         decoder_outputs = decoder(
             trend=trend_init, inputs_embeds=decoder_input, encoder_hidden_states=repeated_enc_last_hidden
