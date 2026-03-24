@@ -18,7 +18,7 @@ import warnings
 from collections.abc import Callable
 
 import mindspore
-from mindspore import nn, Parameter
+from mindspore import nn, mint, Parameter
 import mindspore.mint as mint
 
 from .utils import (

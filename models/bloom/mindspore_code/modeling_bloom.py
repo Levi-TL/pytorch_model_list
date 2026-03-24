@@ -14,8 +14,8 @@ class BloomModel(PreTrainedModel):
     def __init__(self, config):
         super().__init__(config)
         self.word_embeddings = nn.Embedding(config.vocab_size, config.hidden_size)
-        self.word_embeddings_layernorm = nn.LayerNorm((config.hidden_size,), epsilon=config.layer_norm_epsilon)
-        self.ln_f = nn.LayerNorm((config.hidden_size,), epsilon=config.layer_norm_epsilon)
+        self.word_embeddings_layernorm = mint.nn.LayerNorm((config.hidden_size,), eps=config.layer_norm_epsilon)
+        self.ln_f = mint.nn.LayerNorm((config.hidden_size,), eps=config.layer_norm_epsilon)
 
     def construct(self, input_ids):
         hidden_states = self.word_embeddings(input_ids)

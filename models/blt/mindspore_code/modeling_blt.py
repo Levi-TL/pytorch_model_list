@@ -1,7 +1,7 @@
 # Copyright 2025 BLT model - decoupled MindSpore version (simplified)
 import math
 import mindspore
-from mindspore import nn
+from mindspore import nn, mint
 from mindspore import mint
 
 from utils import (

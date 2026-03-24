@@ -1,0 +1,1096 @@
+# ===============================================================================================
+# The following shows the last analyze fail log message.
+# ===============================================================================================
+
+----------------------------------------------------
+- Caught exception:
+----------------------------------------------------
+'For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got 2 in the number of axes.'
+
+----------------------------------------------------
+- C++ Call Stack: (For framework developers)
+----------------------------------------------------
+mindspore/ccsrc/frontend/jit/ps/static_analysis/prim.cc:4492 RaiseConstant
+
+----------------------------------------------------
+- The Traceback of Net Construct Code:
+----------------------------------------------------
+# 0 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64
+        for block in self.h:
+# 1 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:84, 28~64
+            hidden_states = block(hidden_states, attention_mask)
+                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 2 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:63, 24~64
+        hidden_states = self.attn(hidden_states, attention_mask)
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 3 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:32~34, 8~104
+        if self.is_causal:
+# 4 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33~34, 12~104
+            seq_len = q.shape[1]
+# 5 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56
+        if attention_mask is not None:
+# 6 In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57
+        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))
+                                      ^~~~~~~~~~~~~~~~~~~
+# 7 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45
+    if not axes or (len(axes) == 1 and axes[0] is None):
+    ^
+# 8 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19
+    if len(axes) == 1:
+    ^
+# 9 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:825, 4~16
+    _check_dim()
+    ^~~~~~~~~~~~
+# 10 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75
+        if len(axes) != ndim:
+# 11 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75
+            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \
+            ^
+
+# ===============================================================================================
+# The following shows the IR when the function graphs evaluation fails to help locate the problem.
+# You can search the last ------------------------> to the node which is evaluated failure.
+# Refer to https://www.mindspore.cn/search?inputValue=analyze_fail.ir to get more instructions.
+# ===============================================================================================
+
+# IR entry: @modeling_bark_BarkModel_construct_16
+# Total subgraphs: 0
+
+# Attrs:
+compile_phase: predict.1774324180859177728.281469000375472.0..0
+training: 0
+
+# Total params: 7
+# Params:
+%para1_input_ids: <null>
+%para2_wte.embedding_table: <Ref[Tensor[Float32]], (50, 64), ref_key=wte.embedding_table, is_parameter>  :  has_default
+%para3_wpe.embedding_table: <Ref[Tensor[Float32]], (256, 64), ref_key=wpe.embedding_table, is_parameter>  :  has_default
+%para4_h.0.ln_1.gamma: <Ref[Tensor[Float32]], (64), ref_key=h.0.ln_1.gamma, is_parameter>  :  has_default
+%para5_h.0.ln_1.beta: <Ref[Tensor[Float32]], (64), ref_key=h.0.ln_1.beta, is_parameter>  :  has_default
+%para6_h.0.attn.att_proj.weight: <Ref[Tensor[Float32]], (192, 64), ref_key=h.0.attn.att_proj.weight, is_parameter>  :  has_default
+%para7_h.0.attn.att_proj.bias: <Ref[Tensor[Float32]], (192), ref_key=h.0.attn.att_proj.bias, is_parameter>  :  has_default
+
+subgraph attr:
+compile_phase: predict.1774324180859177728.281469000375472.0..0
+training: 0
+subgraph instance: modeling_bark_BarkModel_construct_16 : 0x2d3e7940
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:80~86, 4~73/    def construct(self, input_ids, attention_mask=None):/
+subgraph @modeling_bark_BarkModel_construct_16() {
+  %0(CNode_34) = resolve(NameSpace[Entry: 'modeling_bark.BarkModel.construct'], modeling_bark.BarkModel.construct)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+
+#------------------------> 0
+  %1(CNode_35) = %0(%para1_input_ids, None)
+      : (<Tensor[Int32], (1, 4)>, <None, NoShape>) -> (<null>)
+      #scope: (Default)
+  Return(%1)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+}
+# Order:
+#   1: @modeling_bark_BarkModel_construct_16:CNode_34{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Entry: 'modeling_bark.BarkModel.construct', [2]: ValueNode<Symbol> modeling_bark.BarkModel.construct}
+#   2: @modeling_bark_BarkModel_construct_16:CNode_35{[0]: CNode_34, [1]: param_input_ids, [2]: ValueNode<None> None}
+#   3: @modeling_bark_BarkModel_construct_16:CNode_36{[0]: ValueNode<Primitive> Return, [1]: CNode_35}
+
+
+subgraph attr:
+compile_phase: predict.1774324180859177728.281469000375472.0..0
+training: 0
+subgraph instance: modeling_bark_BarkModel_construct_17 : 0x2d41d0b0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:80~86, 4~73/    def construct(self, input_ids, attention_mask=None):/
+subgraph @modeling_bark_BarkModel_construct_17(%para0_input_ids, %para0_attention_mask) {
+  %0(CNode_37) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 24~68/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+  %1(CNode_38) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>'], wte)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 24~32/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+  %2(CNode_39) = %1(%para0_input_ids)
+      : (<Tensor[Int32], (1, 4)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 24~43/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+  %3(CNode_40) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>'], wpe)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 46~54/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+  %4(CNode_41) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_bark'], mint)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 23~27/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %5(CNode_42) = getattr(%4, "arange")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 23~34/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %6(CNode_43) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 35~53/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %7(CNode_44) = getattr(%para0_input_ids, "shape")
+      : (<Tensor[Int32], (1, 4)>, <String, NoShape>) -> (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 35~50/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %8(CNode_45) = %6(%7, I64(1))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 35~53/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %9(CNode_46) = %5(%8)
+      : (<Int64, NoShape>) -> (<Tensor[Int64], (4)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 23~54/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %10(CNode_47) = getattr(%9, "expand_dims")
+      : (<Tensor[Int64], (4)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 23~66/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %11(position_ids) = %10(I64(0))
+      : (<Int64, NoShape>) -> (<Tensor[Int64], (1, 4)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:81, 23~69/        position_ids = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %12(CNode_48) = %3(%11)
+      : (<Tensor[Int64], (1, 4)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 46~68/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+  %13(hidden_states) = %0(%2, %12)
+      : (<Tensor[Float32], (1, 4, 64)>, <Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:82, 24~68/        hidden_states = self.wte(input_ids) + self.wpe(position_ids)/
+
+#------------------------> 1
+  %14(CNode_49) = call @↵modeling_bark_BarkModel_construct_18(I64(0), %13)
+      : (<Int64, NoShape>, <Tensor[Float32], (1, 4, 64)>) -> (<null>)
+      #scope: (Default)
+  Return(%14)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+}
+# Order:
+#   1: @modeling_bark_BarkModel_construct_17:CNode_41{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_bark', [2]: ValueNode<Symbol> mint}
+#   2: @modeling_bark_BarkModel_construct_17:CNode_42{[0]: ValueNode<Primitive> getattr, [1]: CNode_41, [2]: ValueNode<StringImm> arange}
+#   3: @modeling_bark_BarkModel_construct_17:CNode_43{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#   4: @modeling_bark_BarkModel_construct_17:CNode_44{[0]: ValueNode<Primitive> getattr, [1]: param_input_ids, [2]: ValueNode<StringImm> shape}
+#   5: @modeling_bark_BarkModel_construct_17:CNode_45{[0]: CNode_43, [1]: CNode_44, [2]: ValueNode<Int64Imm> 1}
+#   6: @modeling_bark_BarkModel_construct_16:CNode_50{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   7: @modeling_bark_BarkModel_construct_17:CNode_46{[0]: CNode_42, [1]: CNode_45}
+#   8: @modeling_bark_BarkModel_construct_17:CNode_47{[0]: ValueNode<Primitive> getattr, [1]: CNode_46, [2]: ValueNode<StringImm> expand_dims}
+#   9: @modeling_bark_BarkModel_construct_16:CNode_51{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  10: @modeling_bark_BarkModel_construct_17:position_ids{[0]: CNode_47, [1]: ValueNode<Int64Imm> 0}
+#  11: @modeling_bark_BarkModel_construct_17:CNode_38{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>', [2]: ValueNode<Symbol> wte}
+#  12: @modeling_bark_BarkModel_construct_16:CNode_52{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  13: @modeling_bark_BarkModel_construct_17:CNode_39{[0]: CNode_38, [1]: param_input_ids}
+#  14: @modeling_bark_BarkModel_construct_17:CNode_40{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>', [2]: ValueNode<Symbol> wpe}
+#  15: @modeling_bark_BarkModel_construct_16:CNode_53{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  16: @modeling_bark_BarkModel_construct_17:CNode_48{[0]: CNode_40, [1]: position_ids}
+#  17: @modeling_bark_BarkModel_construct_17:CNode_37{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#  18: @modeling_bark_BarkModel_construct_17:hidden_states{[0]: CNode_37, [1]: CNode_39, [2]: CNode_48}
+#  19: @modeling_bark_BarkModel_construct_17:CNode_54{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> len}
+#  20: @modeling_bark_BarkModel_construct_17:CNode_55{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#  21: @modeling_bark_BarkModel_construct_17:CNode_56{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> iter}
+#  22: @modeling_bark_BarkModel_construct_17:CNode_57{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>', [2]: ValueNode<Symbol> h}
+#  23: @modeling_bark_BarkModel_construct_17:CNode_58{[0]: CNode_56, [1]: CNode_57}
+#  24: @modeling_bark_BarkModel_construct_17:CNode_59{[0]: CNode_54, [1]: CNode_58}
+#  26: @modeling_bark_BarkModel_construct_17:CNode_60{[0]: ValueNode<Primitive> Return, [1]: CNode_49}
+#  27: @modeling_bark_BarkModel_construct_17:CNode_61{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_bark', [2]: ValueNode<Symbol> CausalLMOutputWithPast}
+#  28: @modeling_bark_BarkModel_construct_17:CNode_49{[0]: ValueNode<FuncGraph> ↵modeling_bark_BarkModel_construct_18, [1]: ValueNode<Int64Imm> 0, [2]: hidden_states}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ↵modeling_bark_BarkModel_construct_18 : 0x2d423b40
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:80~86, 4~73/    def construct(self, input_ids, attention_mask=None):/
+subgraph @↵modeling_bark_BarkModel_construct_18 parent: [subgraph @modeling_bark_BarkModel_construct_17](%para0_@CNode_19, %para0_фhidden_states) {
+  %0(CNode_54) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %1(CNode_56) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], iter)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %2(CNode_57) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>'], h)
+      : (<External, NoShape>, <External, NoShape>) -> (<Tuple[Func*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83, 21~27/        for block in self.h:/
+  %3(CNode_58) = %1(%2)
+      : (<Tuple[Func*2], TupleShape(NoShape, NoShape)>) -> (<Tuple[Func*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %4(CNode_59) = %0(%3)
+      : (<Tuple[Func*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %5(CNode_62) = MultitypeFuncGraph_less{(List, List), (Tensor, Number), (Tensor, Tensor), (Tuple, Tuple), (Number, Tensor), (String, String), (Number, Number)}(%para0_@CNode_19, %4)
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %6(CNode_63) = Switch(%5, @↻modeling_bark_BarkModel_construct_20, @↓modeling_bark_BarkModel_construct_64)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+
+#------------------------> 2
+  %7(CNode_65) = %6()
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  Return(%7)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+}
+# Order:
+#   1: @↵modeling_bark_BarkModel_construct_18:CNode_62{[0]: ValueNode<MultitypeFuncGraph> MetaFuncGraph-less.66, [1]: param_@CNode_19, [2]: CNode_59}
+#   2: @↵modeling_bark_BarkModel_construct_18:CNode_63{[0]: ValueNode<Primitive> Switch, [1]: CNode_62, [2]: ValueNode<FuncGraph> ↻modeling_bark_BarkModel_construct_20, [3]: ValueNode<FuncGraph> ↓modeling_bark_BarkModel_construct_64}
+#   3: @↵modeling_bark_BarkModel_construct_18:CNode_65{[0]: CNode_63}
+#   4: @↵modeling_bark_BarkModel_construct_18:CNode_67{[0]: ValueNode<Primitive> Return, [1]: CNode_65}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ↻modeling_bark_BarkModel_construct_20 : 0x2d427e80
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:80~86, 4~73/    def construct(self, input_ids, attention_mask=None):/
+subgraph @↻modeling_bark_BarkModel_construct_20 parent: [subgraph @↵modeling_bark_BarkModel_construct_18]() {
+  %0(CNode_68) = MultitypeFuncGraph_add{(COOTensor, COOTensor), (CSRTensor, CSRTensor), (Number, Number), (String, String), (Tensor, List), (Tuple, Tuple), (Dictionary, Dictionary), (Tensor, Number), (Number, Tensor), (Tuple, Tensor), (Tensor, Tuple), (COOTensor, Tensor), (List, List), (Tensor, COOTensor), (Tensor, Tensor), (List, Tensor), (RowTensor, Tensor), (NoneType, NoneType)}($(@↵modeling_bark_BarkModel_construct_18:para0_@CNode_19), I64(1))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %1(CNode_69) = StopGradient(%0)
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:80~86, 4~73/    def construct(self, input_ids, attention_mask=None):/
+  %2(CNode_55) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %3(CNode_56) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], iter)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %4(CNode_57) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkModel::281469000375472>'], h)
+      : (<External, NoShape>, <External, NoShape>) -> (<Tuple[Func*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83, 21~27/        for block in self.h:/
+  %5(CNode_58) = %3(%4)
+      : (<Tuple[Func*2], TupleShape(NoShape, NoShape)>) -> (<Tuple[Func*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  %6(block) = %2(%5, $(@↵modeling_bark_BarkModel_construct_18:para0_@CNode_19))
+      : (<Tuple[Func*2], TupleShape(NoShape, NoShape)>, <Int64, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+
+#------------------------> 3
+  %7(hidden_states) = %6($(@↵modeling_bark_BarkModel_construct_18:para0_фhidden_states), $(@modeling_bark_BarkModel_construct_17:para0_attention_mask))
+      : (<Tensor[Float32], (1, 4, 64)>, <None, NoShape>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:84, 28~64/            hidden_states = block(hidden_states, attention_mask)/
+  %8(CNode_70) = call @↵modeling_bark_BarkModel_construct_18(%0, %7)
+      : (<Int64, NoShape>, <null>) -> (<null>)
+      #scope: (Default)
+  %9(CNode_71) = Depend(%8, %1) primitive_attrs: {side_effect_propagate: I64(1)} cnode_attrs: {topo_sort_rhs_first: Bool(1)}
+      : (<null>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+  Return(%9)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:83~84, 8~64/        for block in self.h:/
+}
+# Order:
+#   1: @↻modeling_bark_BarkModel_construct_20:block{[0]: CNode_55, [1]: CNode_58, [2]: param_@CNode_19}
+#   2: @↻modeling_bark_BarkModel_construct_20:CNode_68{[0]: ValueNode<MultitypeFuncGraph> MetaFuncGraph-add.2, [1]: param_@CNode_19, [2]: ValueNode<Int64Imm> 1}
+#   3: @↻modeling_bark_BarkModel_construct_72:CNode_73{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   4: @↻modeling_bark_BarkModel_construct_20:hidden_states{[0]: block, [1]: param_фhidden_states, [2]: param_attention_mask}
+#   5: @↻modeling_bark_BarkModel_construct_72:CNode_74{[0]: ValueNode<FuncGraph> ↵modeling_bark_BarkModel_construct_75, [1]: CNode_19, [2]: hidden_states, [3]: param_attention_mask, [4]: CNode_76}
+#   6: @↻modeling_bark_BarkModel_construct_20:CNode_77{[0]: ValueNode<Primitive> Return, [1]: CNode_71}
+#   7: @↻modeling_bark_BarkModel_construct_20:CNode_70{[0]: ValueNode<FuncGraph> ↵modeling_bark_BarkModel_construct_18, [1]: CNode_68, [2]: hidden_states}
+
+
+subgraph attr:
+training: 0
+subgraph instance: modeling_bark_BarkBlock_construct_21 : 0x2d6173b0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:60~68, 4~39/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @modeling_bark_BarkBlock_construct_21(%para0_residual, %para0_attention_mask) {
+  %0(CNode_78) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:68, 15~39/        return residual + hidden_states/
+  %1(CNode_79) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:64, 24~48/        hidden_states = residual + hidden_states/
+  %2(CNode_80) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>'], attn)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:63, 24~33/        hidden_states = self.attn(hidden_states, attention_mask)/
+  %3(CNode_81) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>'], ln_1)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:62, 24~33/        hidden_states = self.ln_1(hidden_states)/
+  %4(hidden_states) = %3(%para0_residual)
+      : (<Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:62, 24~48/        hidden_states = self.ln_1(hidden_states)/
+
+#------------------------> 4
+  %5(hidden_states) = %2(%4, %para0_attention_mask)
+      : (<Tensor[Float32], (1, 4, 64)>, <None, NoShape>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:63, 24~64/        hidden_states = self.attn(hidden_states, attention_mask)/
+  %6(residual) = %1(%para0_residual, %5)
+      : (<Tensor[Float32], (1, 4, 64)>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:64, 24~48/        hidden_states = residual + hidden_states/
+  %7(CNode_82) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>'], mlp)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:67, 24~32/        hidden_states = self.mlp(hidden_states)/
+  %8(CNode_83) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>'], ln_2)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:66, 24~33/        hidden_states = self.ln_2(hidden_states)/
+  %9(hidden_states) = %8(%6)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:66, 24~48/        hidden_states = self.ln_2(hidden_states)/
+  %10(hidden_states) = %7(%9)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:67, 24~47/        hidden_states = self.mlp(hidden_states)/
+  %11(CNode_84) = %0(%6, %10)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:68, 15~39/        return residual + hidden_states/
+  Return(%11)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:68, 8~39/        return residual + hidden_states/
+}
+# Order:
+#   1: @modeling_bark_BarkBlock_construct_21:CNode_81{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>', [2]: ValueNode<Symbol> ln_1}
+#   2: @modeling_bark_BarkBlock_construct_85:CNode_86{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @modeling_bark_BarkBlock_construct_21:hidden_states{[0]: CNode_81, [1]: param_residual}
+#   4: @modeling_bark_BarkBlock_construct_21:CNode_80{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>', [2]: ValueNode<Symbol> attn}
+#   5: @modeling_bark_BarkBlock_construct_85:CNode_87{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   6: @modeling_bark_BarkBlock_construct_21:hidden_states{[0]: CNode_80, [1]: hidden_states, [2]: param_attention_mask}
+#   7: @modeling_bark_BarkBlock_construct_21:CNode_79{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#   8: @modeling_bark_BarkBlock_construct_21:residual{[0]: CNode_79, [1]: param_residual, [2]: hidden_states}
+#   9: @modeling_bark_BarkBlock_construct_21:CNode_83{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>', [2]: ValueNode<Symbol> ln_2}
+#  10: @modeling_bark_BarkBlock_construct_85:CNode_88{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @modeling_bark_BarkBlock_construct_21:hidden_states{[0]: CNode_83, [1]: residual}
+#  12: @modeling_bark_BarkBlock_construct_21:CNode_82{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkBlock::281468992355472>', [2]: ValueNode<Symbol> mlp}
+#  13: @modeling_bark_BarkBlock_construct_85:CNode_89{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  14: @modeling_bark_BarkBlock_construct_21:hidden_states{[0]: CNode_82, [1]: hidden_states}
+#  15: @modeling_bark_BarkBlock_construct_21:CNode_78{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#  16: @modeling_bark_BarkBlock_construct_21:CNode_84{[0]: CNode_78, [1]: residual, [2]: hidden_states}
+#  17: @modeling_bark_BarkBlock_construct_21:CNode_90{[0]: ValueNode<Primitive> Return, [1]: CNode_84}
+
+
+subgraph attr:
+training: 0
+subgraph instance: modeling_bark_BarkSelfAttention_construct_22 : 0x2d6a4330
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:28~39, 4~41/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @modeling_bark_BarkSelfAttention_construct_22(%para0_hidden_states, %para0_attention_mask) {
+
+#------------------------> 5
+  %0(CNode_91) = call @✓modeling_bark_BarkSelfAttention_construct_23()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:32~34, 8~104/        if self.is_causal:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:32~34, 8~104/        if self.is_causal:/
+}
+# Order:
+#   1: @modeling_bark_BarkSelfAttention_construct_22:CNode_92{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>', [2]: ValueNode<Symbol> att_proj}
+#   2: @modeling_bark_BarkSelfAttention_construct_93:CNode_94{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @modeling_bark_BarkSelfAttention_construct_22:qkv{[0]: CNode_92, [1]: param_hidden_states}
+#   4: @modeling_bark_BarkSelfAttention_construct_22:CNode_95{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_bark', [2]: ValueNode<Symbol> mint}
+#   5: @modeling_bark_BarkSelfAttention_construct_22:CNode_96{[0]: ValueNode<Primitive> getattr, [1]: CNode_95, [2]: ValueNode<StringImm> chunk}
+#   6: @modeling_bark_BarkSelfAttention_construct_22:CNode_97{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   7: @modeling_bark_BarkSelfAttention_construct_22:CNode_98{[0]: CNode_97, [1]: qkv, [2]: ValueNode<Int64Imm> 3}
+#   8: @modeling_bark_BarkSelfAttention_construct_22:CNode_99{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#   9: @modeling_bark_BarkSelfAttention_construct_22:CNode_100{[0]: CNode_99, [1]: ValueNode<Int64Imm> 1}
+#  10: @modeling_bark_BarkSelfAttention_construct_22:CNode_101{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @modeling_bark_BarkSelfAttention_construct_22:CNode_102{[0]: CNode_101, [1]: ValueNode<StringImm> dim}
+#  12: @modeling_bark_BarkSelfAttention_construct_22:CNode_103{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  13: @modeling_bark_BarkSelfAttention_construct_22:CNode_104{[0]: CNode_103, [1]: CNode_100}
+#  14: @modeling_bark_BarkSelfAttention_construct_22:CNode_105{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_dict}
+#  15: @modeling_bark_BarkSelfAttention_construct_22:CNode_106{[0]: CNode_105, [1]: CNode_102, [2]: CNode_104}
+#  16: @modeling_bark_BarkSelfAttention_construct_22:CNode_107{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_96, [2]: CNode_98, [3]: CNode_106}
+#  17: @modeling_bark_BarkSelfAttention_construct_22:CNode_108{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#  18: @modeling_bark_BarkSelfAttention_construct_22:q{[0]: CNode_108, [1]: CNode_107, [2]: ValueNode<Int64Imm> 0}
+#  19: @modeling_bark_BarkSelfAttention_construct_22:k{[0]: CNode_108, [1]: CNode_107, [2]: ValueNode<Int64Imm> 1}
+#  20: @modeling_bark_BarkSelfAttention_construct_22:v{[0]: CNode_108, [1]: CNode_107, [2]: ValueNode<Int64Imm> 2}
+#  21: @modeling_bark_BarkSelfAttention_construct_22:CNode_109{[0]: ValueNode<Primitive> getattr, [1]: CNode_95, [2]: ValueNode<StringImm> matmul}
+#  22: @modeling_bark_BarkSelfAttention_construct_22:CNode_110{[0]: ValueNode<Primitive> getattr, [1]: k, [2]: ValueNode<StringImm> transpose}
+#  23: @modeling_bark_BarkSelfAttention_construct_22:CNode_111{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  24: @modeling_bark_BarkSelfAttention_construct_22:CNode_112{[0]: CNode_111, [1]: ValueNode<Int64Imm> 1}
+#  25: @modeling_bark_BarkSelfAttention_construct_22:CNode_113{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  26: @modeling_bark_BarkSelfAttention_construct_22:CNode_114{[0]: CNode_113, [1]: ValueNode<Int64Imm> 2}
+#  27: @modeling_bark_BarkSelfAttention_construct_93:CNode_115{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  28: @modeling_bark_BarkSelfAttention_construct_22:CNode_116{[0]: CNode_110, [1]: CNode_112, [2]: CNode_114}
+#  29: @modeling_bark_BarkSelfAttention_construct_93:CNode_117{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  30: @modeling_bark_BarkSelfAttention_construct_22:CNode_118{[0]: CNode_109, [1]: q, [2]: CNode_116}
+#  31: @modeling_bark_BarkSelfAttention_construct_22:CNode_119{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_bark', [2]: ValueNode<Symbol> math}
+#  32: @modeling_bark_BarkSelfAttention_construct_22:CNode_120{[0]: ValueNode<Primitive> getattr, [1]: CNode_119, [2]: ValueNode<StringImm> sqrt}
+#  33: @modeling_bark_BarkSelfAttention_construct_22:CNode_121{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>', [2]: ValueNode<Symbol> head_dim}
+#  34: @modeling_bark_BarkSelfAttention_construct_93:CNode_122{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  35: @modeling_bark_BarkSelfAttention_construct_22:CNode_123{[0]: CNode_120, [1]: CNode_121}
+#  36: @modeling_bark_BarkSelfAttention_construct_22:CNode_124{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> truediv}
+#  37: @modeling_bark_BarkSelfAttention_construct_22:CNode_125{[0]: CNode_124, [1]: ValueNode<FP32Imm> 1, [2]: CNode_123}
+#  38: @modeling_bark_BarkSelfAttention_construct_22:CNode_126{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> mul}
+#  39: @modeling_bark_BarkSelfAttention_construct_22:attn_weights{[0]: CNode_126, [1]: CNode_118, [2]: CNode_125}
+#  40: @modeling_bark_BarkSelfAttention_construct_22:CNode_91{[0]: ValueNode<FuncGraph> ✓modeling_bark_BarkSelfAttention_construct_23}
+#  41: @modeling_bark_BarkSelfAttention_construct_22:CNode_127{[0]: ValueNode<Primitive> Return, [1]: CNode_91}
+#  42: @modeling_bark_BarkSelfAttention_construct_22:CNode_128{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>', [2]: ValueNode<Symbol> bias}
+#  43: @modeling_bark_BarkSelfAttention_construct_22:CNode_129{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_bark', [2]: ValueNode<Symbol> float}
+#  44: @modeling_bark_BarkSelfAttention_construct_22:CNode_130{[0]: ValueNode<Primitive> MakeTuple, [1]: CNode_112, [2]: CNode_114}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ✓modeling_bark_BarkSelfAttention_construct_23 : 0x2d6acfd0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:28~39, 4~41/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @✓modeling_bark_BarkSelfAttention_construct_23 parent: [subgraph @modeling_bark_BarkSelfAttention_construct_22]() {
+
+#------------------------> 6
+  %0(CNode_131) = call @↓modeling_bark_BarkSelfAttention_construct_24()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33~34, 12~104/            seq_len = q.shape[1]/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33~34, 12~104/            seq_len = q.shape[1]/
+}
+# Order:
+#   1: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_132{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#   2: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_133{[0]: ValueNode<Primitive> getattr, [1]: q, [2]: ValueNode<StringImm> shape}
+#   3: @✓modeling_bark_BarkSelfAttention_construct_23:seq_len{[0]: CNode_132, [1]: CNode_133, [2]: ValueNode<Int64Imm> 1}
+#   4: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_134{[0]: ValueNode<Primitive> getattr, [1]: attn_weights, [2]: ValueNode<StringImm> masked_fill}
+#   5: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_135{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> invert}
+#   6: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_136{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#   7: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_137{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   8: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_138{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_slice}
+#   9: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_139{[0]: CNode_138, [1]: ValueNode<None> None, [2]: ValueNode<None> None, [3]: ValueNode<None> None}
+#  10: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_140{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_slice}
+#  11: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_141{[0]: CNode_140, [1]: ValueNode<None> None, [2]: ValueNode<None> None, [3]: ValueNode<None> None}
+#  12: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_142{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_slice}
+#  13: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_143{[0]: CNode_142, [1]: ValueNode<None> None, [2]: seq_len, [3]: ValueNode<None> None}
+#  14: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_144{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_slice}
+#  15: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_145{[0]: CNode_144, [1]: ValueNode<None> None, [2]: seq_len, [3]: ValueNode<None> None}
+#  16: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_146{[0]: CNode_137, [1]: CNode_139, [2]: CNode_141, [3]: CNode_143, [4]: CNode_145}
+#  17: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_147{[0]: CNode_136, [1]: CNode_128, [2]: CNode_146}
+#  18: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_148{[0]: CNode_135, [1]: CNode_147}
+#  19: @✓modeling_bark_BarkSelfAttention_construct_149:CNode_150{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  20: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_151{[0]: CNode_129, [1]: ValueNode<StringImm> -inf}
+#  21: @✓modeling_bark_BarkSelfAttention_construct_149:CNode_152{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  22: @✓modeling_bark_BarkSelfAttention_construct_23:attn_weights{[0]: CNode_134, [1]: CNode_148, [2]: CNode_151}
+#  23: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_131{[0]: ValueNode<FuncGraph> ↓modeling_bark_BarkSelfAttention_construct_24}
+#  24: @✓modeling_bark_BarkSelfAttention_construct_23:CNode_153{[0]: ValueNode<Primitive> Return, [1]: CNode_131}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ↓modeling_bark_BarkSelfAttention_construct_24 : 0x2d6b2940
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:28~39, 4~41/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @↓modeling_bark_BarkSelfAttention_construct_24 parent: [subgraph @✓modeling_bark_BarkSelfAttention_construct_23]() {
+  %0(CNode_154) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], is_not)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35, 11~37/        if attention_mask is not None:/
+  %1(CNode_155) = %0($(@modeling_bark_BarkSelfAttention_construct_22:para0_attention_mask), None)
+      : (<None, NoShape>, <None, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35, 11~37/        if attention_mask is not None:/
+  %2(CNode_156) = Cond(%1, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56/        if attention_mask is not None:/
+  %3(CNode_157) = Switch(%2, @✓↓modeling_bark_BarkSelfAttention_construct_158, @✗↓modeling_bark_BarkSelfAttention_construct_25)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56/        if attention_mask is not None:/
+
+#------------------------> 7
+  %4(CNode_159) = %3()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56/        if attention_mask is not None:/
+  %5(CNode_160) = call @2↓modeling_bark_BarkSelfAttention_construct_161(%4)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:63, 24~33/        hidden_states = self.attn(hidden_states, attention_mask)/
+  Return(%5)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56/        if attention_mask is not None:/
+}
+# Order:
+#   1: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_154{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> is_not}
+#   2: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_155{[0]: CNode_154, [1]: param_attention_mask, [2]: ValueNode<None> None}
+#   3: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_156{[0]: ValueNode<Primitive> Cond, [1]: CNode_155, [2]: ValueNode<BoolImm> false}
+#   4: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_157{[0]: ValueNode<Primitive> Switch, [1]: CNode_156, [2]: ValueNode<FuncGraph> ✓↓modeling_bark_BarkSelfAttention_construct_158, [3]: ValueNode<FuncGraph> ✗↓modeling_bark_BarkSelfAttention_construct_25}
+#   5: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_159{[0]: CNode_157}
+#   6: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_160{[0]: ValueNode<FuncGraph> 2↓modeling_bark_BarkSelfAttention_construct_161, [1]: CNode_159}
+#   7: @↓modeling_bark_BarkSelfAttention_construct_24:CNode_162{[0]: ValueNode<Primitive> Return, [1]: CNode_160}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ✗↓modeling_bark_BarkSelfAttention_construct_25 : 0x2d6b45b0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:28~39, 4~41/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @✗↓modeling_bark_BarkSelfAttention_construct_25 parent: [subgraph @✓modeling_bark_BarkSelfAttention_construct_23]() {
+  %0(CNode_126) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], mul)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 23~93/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %1(CNode_95) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_bark'], mint)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~22/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %2(CNode_109) = getattr(%1, "matmul")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 23~34/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %3(CNode_108) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 8~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %4(CNode_96) = getattr(%1, "chunk")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~28/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %5(CNode_97) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %6(CNode_92) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>'], att_proj)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:29, 14~27/        qkv = self.att_proj(hidden_states)/
+  %7(qkv) = %6(%para0_hidden_states)
+      : (<Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 192)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:29, 14~42/        qkv = self.att_proj(hidden_states)/
+  %8(CNode_98) = %5(%7, I64(3))
+      : (<Tensor[Float32], (1, 4, 192)>, <Int64, NoShape>) -> (<Tuple[Tensor[Float32],Int64], TupleShape((1, 4, 192), NoShape)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %9(CNode_105) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_dict)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %10(CNode_101) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %11(CNode_102) = %10("dim")
+      : (<String, NoShape>) -> (<Tuple[String], TupleShape(NoShape)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %12(CNode_103) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %13(CNode_99) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 41~43/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %14(CNode_100) = %13(I64(1))
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 41~43/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %15(CNode_104) = %12(%14)
+      : (<Int64, NoShape>) -> (<Tuple[Int64], TupleShape(NoShape)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %16(CNode_106) = %9(%11, %15)
+      : (<Tuple[String], TupleShape(NoShape)>, <Tuple[Int64], TupleShape(NoShape)>) -> (<Dictionary[[dim,],[Int64]], NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %17(CNode_107) = DoUnpackCall(%4, %8, %16)
+      : (<Func, NoShape>, <Tuple[Tensor[Float32],Int64], TupleShape((1, 4, 192), NoShape)>, <Dictionary[[dim,],[Int64]], NoShape>) -> (<Tuple[Tensor[Float32]*3], TupleShape((1, 4, 64), (1, 4, 64), (1, 4, 64))>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 18~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %18(q) = %3(%17, I64(0))
+      : (<Tuple[Tensor[Float32]*3], TupleShape((1, 4, 64), (1, 4, 64), (1, 4, 64))>, <Int64, NoShape>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 8~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %19(k) = %3(%17, I64(1))
+      : (<Tuple[Tensor[Float32]*3], TupleShape((1, 4, 64), (1, 4, 64), (1, 4, 64))>, <Int64, NoShape>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:30, 8~44/        q, k, v = mint.chunk(qkv, 3, dim=-1)/
+  %20(CNode_110) = getattr(%19, "transpose")
+      : (<Tensor[Float32], (1, 4, 64)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~49/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %21(CNode_111) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 50~52/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %22(CNode_112) = %21(I64(1))
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 50~52/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %23(CNode_113) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 54~56/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %24(CNode_114) = %23(I64(2))
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 54~56/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+
+#------------------------> 8
+  %25(CNode_116) = %20(%22, %24)
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %26(CNode_118) = %2(%18, %25)
+      : (<Tensor[Float32], (1, 4, 64)>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 23~58/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %27(CNode_124) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], truediv)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 62~92/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %28(CNode_119) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_bark'], math)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 68~72/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %29(CNode_120) = getattr(%28, "sqrt")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 68~77/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %30(CNode_121) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>'], head_dim)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 78~91/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %31(CNode_123) = %29(%30)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 68~92/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %32(CNode_125) = %27(F32(1), %31)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 62~92/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %33(attn_weights) = %0(%26, %32)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 23~93/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %34(CNode_134) = getattr(%33, "masked_fill")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 27~51/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %35(CNode_135) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], invert)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 52~88/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %36(CNode_136) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 53~88/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %37(CNode_128) = resolve(NameSpace[ClassMember: 'Namespace:modeling_bark..<BarkSelfAttention::281468991908464>'], bias)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 53~62/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %38(CNode_137) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 63~87/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %39(CNode_138) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_slice)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 63~64/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %40(CNode_139) = %39(None, None, None)
+      : (<null>, <null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 63~64/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %41(CNode_140) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_slice)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 66~67/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %42(CNode_141) = %41(None, None, None)
+      : (<null>, <null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 66~67/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %43(CNode_142) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_slice)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 69~77/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %44(CNode_132) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33, 22~32/            seq_len = q.shape[1]/
+  %45(CNode_133) = getattr(%18, "shape")
+      : (<Tensor[Float32], (1, 4, 64)>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33, 22~29/            seq_len = q.shape[1]/
+  %46(seq_len) = %44(%45, I64(1))
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:33, 22~32/            seq_len = q.shape[1]/
+  %47(CNode_143) = %43(None, %46, None)
+      : (<null>, <null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 69~77/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %48(CNode_144) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_slice)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 79~87/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %49(CNode_145) = %48(None, %46, None)
+      : (<null>, <null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 79~87/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %50(CNode_146) = %38(%40, %42, %47, %49)
+      : (<null>, <null>, <null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 63~87/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %51(CNode_147) = %36(%37, %50)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 53~88/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %52(CNode_148) = %35(%51)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 52~88/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %53(CNode_129) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_bark'], float)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 90~95/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %54(CNode_151) = %53("-inf")
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 90~103/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  %55(attn_weights) = %34(%52, %54)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:34, 27~104/            attn_weights = attn_weights.masked_fill(~self.bias[:, :, :seq_len, :seq_len], float("-inf"))/
+  Return(%55)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:35~36, 8~56/        if attention_mask is not None:/
+}
+# Order:
+#   1: @✗↓modeling_bark_BarkSelfAttention_construct_163:CNode_164{[0]: ValueNode<FuncGraph> 2↓modeling_bark_BarkSelfAttention_construct_165, [1]: CNode_166, [2]: attn_weights, [3]: v}
+#   2: @✗↓modeling_bark_BarkSelfAttention_construct_25:CNode_167{[0]: ValueNode<Primitive> Return, [1]: attn_weights}
+#   3: @✗↓modeling_bark_BarkSelfAttention_construct_163:CNode_168{[0]: ValueNode<FuncGraph> 2↓modeling_bark_BarkSelfAttention_construct_165, [1]: attn_weights}
+
+
+subgraph attr:
+subgraph instance: deprecated_tensor_transpose_26 : 0x2d73cc50
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/ops/tensor_method.py:1189~1191/def deprecated_tensor_transpose(input, *axes):/
+subgraph @deprecated_tensor_transpose_26(%para0_input, %para0_axes) {
+  %0(CNode_169) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.ops.tensor_method'], transpose)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %1(CNode_170) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.ops.tensor_method'], validator)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %2(CNode_171) = getattr(%1, "check_transpose_axis")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %3(CNode_172) = getattr(%para0_input, "ndim")
+      : (<Tensor[Float32], (1, 4, 64)>, <String, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+
+#------------------------> 9
+  %4(CNode_173) = %2(%para0_axes, %3)
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  %5(CNode_174) = %0(%para0_input, %4)
+      : (<Tensor[Float32], (1, 4, 64)>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+  Return(%5)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/bark/test_case/../mindspore_code/modeling_bark.py:31, 38~57/        attn_weights = mint.matmul(q, k.transpose(-1, -2)) * (1.0 / math.sqrt(self.head_dim))/
+}
+# Order:
+#   1: @deprecated_tensor_transpose_26:CNode_170{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.ops.tensor_method', [2]: ValueNode<Symbol> validator}
+#   2: @deprecated_tensor_transpose_26:CNode_171{[0]: ValueNode<Primitive> getattr, [1]: CNode_170, [2]: ValueNode<StringImm> check_transpose_axis}
+#   3: @deprecated_tensor_transpose_26:CNode_172{[0]: ValueNode<Primitive> getattr, [1]: param_input, [2]: ValueNode<StringImm> ndim}
+#   4: @deprecated_tensor_transpose_175:CNode_176{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   5: @deprecated_tensor_transpose_26:CNode_173{[0]: CNode_171, [1]: param_axes, [2]: CNode_172}
+#   6: @deprecated_tensor_transpose_26:CNode_169{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.ops.tensor_method', [2]: ValueNode<Symbol> transpose}
+#   7: @deprecated_tensor_transpose_175:CNode_177{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   8: @deprecated_tensor_transpose_26:CNode_174{[0]: CNode_169, [1]: param_input, [2]: CNode_173}
+#   9: @deprecated_tensor_transpose_26:CNode_178{[0]: ValueNode<Primitive> Return, [1]: CNode_174}
+
+
+subgraph attr:
+subgraph instance: check_transpose_axis_27 : 0x2d7470a0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @check_transpose_axis_27(%para0_axes, %para0_ndim) {
+  %0(CNode_179) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], not_)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 7~15/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %1(CNode_180) = %0(%para0_axes)
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 7~15/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %2(CNode_181) = Cond(%1, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %3(CNode_182) = Switch(%2, @↰check_transpose_axis_183, @↱check_transpose_axis_184)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %4(CNode_185) = %3()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %5(CNode_186) = Cond(%4, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %6(CNode_187) = Switch(%5, @✓check_transpose_axis_188, @✗check_transpose_axis_28)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+
+#------------------------> 10
+  %7(CNode_189) = %6()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  Return(%7)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+}
+# Order:
+#   1: @check_transpose_axis_27:CNode_190{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> len}
+#   2: @check_transpose_axis_27:CNode_179{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> not_}
+#   3: @check_transpose_axis_27:CNode_180{[0]: CNode_179, [1]: param_axes}
+#   4: @check_transpose_axis_27:CNode_181{[0]: ValueNode<Primitive> Cond, [1]: CNode_180, [2]: ValueNode<BoolImm> false}
+#   5: @check_transpose_axis_27:CNode_182{[0]: ValueNode<Primitive> Switch, [1]: CNode_181, [2]: ValueNode<FuncGraph> ↰check_transpose_axis_183, [3]: ValueNode<FuncGraph> ↱check_transpose_axis_184}
+#   6: @check_transpose_axis_27:CNode_185{[0]: CNode_182}
+#   7: @check_transpose_axis_27:CNode_186{[0]: ValueNode<Primitive> Cond, [1]: CNode_185, [2]: ValueNode<BoolImm> false}
+#   8: @check_transpose_axis_27:CNode_191{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> tuple}
+#   9: @check_transpose_axis_27:CNode_192{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> range}
+#  10: @check_transpose_axis_27:CNode_187{[0]: ValueNode<Primitive> Switch, [1]: CNode_186, [2]: ValueNode<FuncGraph> ✓check_transpose_axis_188, [3]: ValueNode<FuncGraph> ✗check_transpose_axis_28}
+#  11: @check_transpose_axis_27:CNode_189{[0]: CNode_187}
+#  12: @check_transpose_axis_27:CNode_193{[0]: ValueNode<Primitive> Return, [1]: CNode_189}
+#  13: @check_transpose_axis_27:CNode_194{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> isinstance}
+#  14: @check_transpose_axis_27:CNode_195{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> list}
+#  15: @check_transpose_axis_27:CNode_196{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> int}
+#  16: @check_transpose_axis_27:CNode_197{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> type}
+
+
+subgraph attr:
+subgraph instance: ✗check_transpose_axis_28 : 0x2d75ecf0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @✗check_transpose_axis_28 parent: [subgraph @check_transpose_axis_27]() {
+
+#------------------------> 11
+  %0(CNode_198) = call @↓check_transpose_axis_29()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+}
+# Order:
+#   1: @✗check_transpose_axis_28:CNode_198{[0]: ValueNode<FuncGraph> ↓check_transpose_axis_29}
+#   2: @✗check_transpose_axis_28:CNode_199{[0]: ValueNode<Primitive> Return, [1]: CNode_198}
+
+
+subgraph attr:
+subgraph instance: ↓check_transpose_axis_29 : 0x2d75f650
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @↓check_transpose_axis_29 parent: [subgraph @check_transpose_axis_27]() {
+  %0(CNode_200) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], eq)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~21/    if len(axes) == 1:/
+  %1(CNode_190) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %2(CNode_201) = %1($(@check_transpose_axis_27:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~16/    if len(axes) == 1:/
+  %3(CNode_202) = %0(%2, I64(1))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~21/    if len(axes) == 1:/
+  %4(CNode_203) = Cond(%3, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  %5(CNode_204) = Switch(%4, @✓↓check_transpose_axis_205, @✗↓check_transpose_axis_30)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+
+#------------------------> 12
+  %6(CNode_206) = %5()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  Return(%6)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+}
+# Order:
+#   1: @↓check_transpose_axis_29:CNode_207{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @↓check_transpose_axis_29:CNode_201{[0]: CNode_190, [1]: param_axes}
+#   4: @↓check_transpose_axis_29:CNode_200{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> eq}
+#   5: @↓check_transpose_axis_29:CNode_202{[0]: CNode_200, [1]: CNode_201, [2]: ValueNode<Int64Imm> 1}
+#   6: @↓check_transpose_axis_29:CNode_203{[0]: ValueNode<Primitive> Cond, [1]: CNode_202, [2]: ValueNode<BoolImm> false}
+#   7: @↓check_transpose_axis_29:CNode_204{[0]: ValueNode<Primitive> Switch, [1]: CNode_203, [2]: ValueNode<FuncGraph> ✓↓check_transpose_axis_205, [3]: ValueNode<FuncGraph> ✗↓check_transpose_axis_30}
+#   8: @↓check_transpose_axis_29:CNode_206{[0]: CNode_204}
+#   9: @↓check_transpose_axis_29:CNode_208{[0]: ValueNode<Primitive> Return, [1]: CNode_206}
+
+
+subgraph attr:
+subgraph instance: ✗↓check_transpose_axis_30 : 0x2d769650
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @✗↓check_transpose_axis_30 parent: [subgraph @check_transpose_axis_27]() {
+
+#------------------------> 13
+  %0(CNode_209) = call @2↓check_transpose_axis_31()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+}
+# Order:
+#   1: @✗↓check_transpose_axis_30:CNode_209{[0]: ValueNode<FuncGraph> 2↓check_transpose_axis_31}
+#   2: @✗↓check_transpose_axis_30:CNode_210{[0]: ValueNode<Primitive> Return, [1]: CNode_209}
+
+
+subgraph attr:
+subgraph instance: 2↓check_transpose_axis_31 : 0x2d769fb0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @2↓check_transpose_axis_31 parent: [subgraph @check_transpose_axis_27]() {
+
+#------------------------> 14
+  %0(CNode_211) = call @_check_dim_32()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:825, 4~16/    _check_dim()/
+  %1(CNode_212) = StopGradient(%0)
+      : (<null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+  %2(CNode_213) = Depend($(@check_transpose_axis_27:para0_axes), %1) primitive_attrs: {side_effect_propagate: I64(1)} cnode_attrs: {topo_sort_rhs_first: Bool(1)}
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <null>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799, 25~29/def check_transpose_axis(axes, ndim):/
+  Return(%2)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:826, 4~15/    return axes/
+}
+# Order:
+#   1: @2↓check_transpose_axis_31:CNode_211{[0]: ValueNode<FuncGraph> _check_dim_32}
+#   3: @2↓check_transpose_axis_31:CNode_214{[0]: ValueNode<Primitive> Return, [1]: CNode_213}
+
+
+subgraph attr:
+subgraph instance: _check_dim_32 : 0x2d7484b0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:802~806, 4~75/    def _check_dim():/
+subgraph @_check_dim_32 parent: [subgraph @check_transpose_axis_27]() {
+  %0(CNode_215) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], ne)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~28/        if len(axes) != ndim:/
+  %1(CNode_190) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %2(CNode_216) = %1($(@check_transpose_axis_27:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~20/        if len(axes) != ndim:/
+  %3(CNode_217) = %0(%2, $(@check_transpose_axis_27:para0_ndim))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~28/        if len(axes) != ndim:/
+  %4(CNode_218) = Cond(%3, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+  %5(CNode_219) = Switch(%4, @✓_check_dim_33, @✗_check_dim_220)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+
+#------------------------> 15
+  %6(CNode_221) = %5()
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+  Return(%6)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+}
+# Order:
+#   1: @_check_dim_32:CNode_222{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @_check_dim_32:CNode_216{[0]: CNode_190, [1]: param_axes}
+#   4: @_check_dim_32:CNode_215{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> ne}
+#   5: @_check_dim_32:CNode_217{[0]: CNode_215, [1]: CNode_216, [2]: param_ndim}
+#   6: @_check_dim_32:CNode_218{[0]: ValueNode<Primitive> Cond, [1]: CNode_217, [2]: ValueNode<BoolImm> false}
+#   7: @_check_dim_32:CNode_219{[0]: ValueNode<Primitive> Switch, [1]: CNode_218, [2]: ValueNode<FuncGraph> ✓_check_dim_33, [3]: ValueNode<FuncGraph> ✗_check_dim_220}
+#   8: @_check_dim_32:CNode_221{[0]: CNode_219}
+#   9: @_check_dim_32:CNode_223{[0]: ValueNode<Primitive> Return, [1]: CNode_221}
+
+
+subgraph attr:
+subgraph instance: ✓_check_dim_33 : 0x2d74c7f0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:802~806, 4~75/    def _check_dim():/
+subgraph @✓_check_dim_33 parent: [subgraph @check_transpose_axis_27]() {
+  %0(CNode_190) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %1(CNode_224) = %0($(@check_transpose_axis_27:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 29~74/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+  %2(CNode_225) = JoinedStr("For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got ", %1, " in the number of axes.") primitive_attrs: {variable_length_inputs: Bool(1), primitive_target: "CPU"}
+      : (<String, NoShape>, <Int64, NoShape>, <String, NoShape>) -> (<String, NoShape>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 29~74/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+
+#------------------------> 16
+  %3(CNode_226) = raise("ValueError", %2, "None") primitive_attrs: {variable_length_inputs: Bool(1), side_effect_io: Bool(1), primitive_target: "CPU"}
+      : (<String, NoShape>, <String, NoShape>, <String, NoShape>) -> (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+  Return(%3)
+      : (<null>)
+      #scope: (Default/h-CellList/0-BarkBlock/attn-BarkSelfAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+}
+# Order:
+#   1: @✓_check_dim_33:CNode_227{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @✓_check_dim_33:CNode_224{[0]: CNode_190, [1]: param_axes}
+#   4: @✓_check_dim_33:CNode_225{[0]: ValueNode<Primitive> JoinedStr, [1]: ValueNode<StringImm> For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got , [2]: CNode_224, [3]: ValueNode<StringImm>  in the number of axes.}
+#   5: @✓_check_dim_33:CNode_226{[0]: ValueNode<Primitive> raise, [1]: ValueNode<StringImm> ValueError, [2]: CNode_225, [3]: ValueNode<StringImm> None}
+#   6: @✓_check_dim_33:CNode_228{[0]: ValueNode<Primitive> Return, [1]: CNode_226}
+
+
+# ===============================================================================================
+# The total of function graphs in evaluation stack: 17/18 (Ignored 1 internal frames).
+# ===============================================================================================
+
+
+# ===============================================================================================
+# The rest function graphs are the following:
+# ===============================================================================================
+No more function graphs.
+

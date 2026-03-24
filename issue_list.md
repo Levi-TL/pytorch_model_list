@@ -237,6 +237,79 @@ Max diff: 4.567890e-02  # ❌ 超过阈值 1e-3
 
 ---
 
+## Issue 002: Tensor.transpose dimension handling in attention
+
+**状态**: 🟡 Pending Verification  
+**严重级别**: Medium  
+**影响模型**: bark, blenderbot, detr  
+**发现日期**: 2026-03-24  
+**MindSpore 版本**: 2.7.1
+
+### 1. 问题描述
+
+在模型注意力机制中，使用 `tensor.transpose(-1, -2)` 进行最后两维交换时，MindSpore 会报错维度不匹配。这在 PyTorch 中是标准用法，但在 MindSpore 中需要显式指定所有维度索引。
+
+### 2. 错误信息
+
+```
+ValueError: For Tensor.transpose, the number of axes must be equal to the dimension of Tensor,
+but got 2 in the number of axes.
+```
+
+### 3. 根因分析
+
+- PyTorch 支持负索引动态计算维度（如 -1, -2 表示最后两维）
+- MindSpore 的 transpose 要求提供完整的维度顺序元组，且维度数必须匹配
+- 在多头注意力 reshape 后，tensor 维度变化，负索引可能无法正确解析
+
+### 4. 最小复现脚本
+
+**文件**: `issue_repro_examples/issue_002_transpose_dimension.py`
+
+```python
+import mindspore
+from mindspore import mint
+
+# 模拟多头注意力场景
+k = mint.randn(2, 10, 64)  # (batch, seq, hidden)
+k = k.view(2, 10, 8, 8)   # (batch, seq, heads, head_dim)
+
+# ❌ PyTorch 风格 - 在 MindSpore 中可能失败
+k_t = k.transpose(-1, -2)  # ValueError
+
+# ✅ MindSpore 正确写法 - 显式指定所有维度
+k_t = k.transpose(0, 1, 3, 2)  # (batch, seq, head_dim, heads)
+```
+
+### 5. 影响范围
+
+| 模型 | 位置 | 修复建议 |
+|------|------|---------|
+| bark | modeling_bark.py:31 | `k.transpose(-1, -2)` → `k.transpose(0, 2, 1, 3)` |
+| blenderbot | attention | 类似修复 |
+| detr | query_embeds.expand | 使用 `mint.broadcast_to` 替代 `expand` |
+
+### 6. 解决方案
+
+**选项1**: 转换代码中使用显式维度
+```python
+# 对于 4D tensor (batch, seq, heads, head_dim)
+# 原代码: k.transpose(-1, -2)
+# 修复: k.transpose(0, 1, 3, 2)
+```
+
+**选项2**: MindSpore 改进负索引支持
+- 需要 MindSpore 团队评估是否支持动态负索引
+
+### 7. 状态
+
+- [x] 最小复现脚本创建
+- [x] 影响模型识别
+- [ ] 转换代码修复
+- [ ] MindSpore Issue 提交（如确认是框架限制）
+
+---
+
 ## Issue 记录说明
 
 ### 何时记录到 issue_list.md

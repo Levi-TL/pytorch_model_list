@@ -1,0 +1,1112 @@
+# ===============================================================================================
+# The following shows the last analyze fail log message.
+# ===============================================================================================
+
+----------------------------------------------------
+- Caught exception:
+----------------------------------------------------
+'For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got 2 in the number of axes.'
+
+----------------------------------------------------
+- C++ Call Stack: (For framework developers)
+----------------------------------------------------
+mindspore/ccsrc/frontend/jit/ps/static_analysis/prim.cc:4492 RaiseConstant
+
+----------------------------------------------------
+- The Traceback of Net Construct Code:
+----------------------------------------------------
+# 0 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~65
+        encoder_outputs = self.encoder(input_ids, attention_mask)
+                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 1 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~38
+        encoder_outputs = self.encoder(input_ids, attention_mask)
+                          ^~~~~~~~~~~~
+# 2 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64
+        for layer in self.layers:
+# 3 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:79, 28~64
+            hidden_states = layer(hidden_states, attention_mask)
+                            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 4 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:53, 24~99
+        hidden_states = self.self_attn(hidden_states, hidden_states, hidden_states, attention_mask)
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 5 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56
+        if attention_mask is not None:
+# 6 In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96
+        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 7 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45
+    if not axes or (len(axes) == 1 and axes[0] is None):
+    ^
+# 8 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19
+    if len(axes) == 1:
+    ^
+# 9 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:825, 4~16
+    _check_dim()
+    ^~~~~~~~~~~~
+# 10 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75
+        if len(axes) != ndim:
+# 11 In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75
+            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \
+            ^
+
+# ===============================================================================================
+# The following shows the IR when the function graphs evaluation fails to help locate the problem.
+# You can search the last ------------------------> to the node which is evaluated failure.
+# Refer to https://www.mindspore.cn/search?inputValue=analyze_fail.ir to get more instructions.
+# ===============================================================================================
+
+# IR entry: @modeling_blenderbot_BlenderbotModel_construct_15
+# Total subgraphs: 0
+
+# Attrs:
+compile_phase: predict.1774231449259180288.281469059349968.0..0
+training: 0
+
+# Total params: 7
+# Params:
+%para1_input_ids: <null>
+%para2_encoder.embed_tokens.embedding_table: <Ref[Tensor[Float32]], (50, 64), ref_key=encoder.embed_tokens.embedding_table, is_parameter>  :  has_default
+%para3_encoder.embed_positions.embedding_table: <Ref[Tensor[Float32]], (32, 64), ref_key=encoder.embed_positions.embedding_table, is_parameter>  :  has_default
+%para4_encoder.layers.0.self_attn_layer_norm.gamma: <Ref[Tensor[Float32]], (64), ref_key=encoder.layers.0.self_attn_layer_norm.gamma, is_parameter>  :  has_default
+%para5_encoder.layers.0.self_attn_layer_norm.beta: <Ref[Tensor[Float32]], (64), ref_key=encoder.layers.0.self_attn_layer_norm.beta, is_parameter>  :  has_default
+%para6_encoder.layers.0.self_attn.q_proj.weight: <Ref[Tensor[Float32]], (64, 64), ref_key=encoder.layers.0.self_attn.q_proj.weight, is_parameter>  :  has_default
+%para7_encoder.layers.0.self_attn.q_proj.bias: <Ref[Tensor[Float32]], (64), ref_key=encoder.layers.0.self_attn.q_proj.bias, is_parameter>  :  has_default
+
+subgraph attr:
+compile_phase: predict.1774231449259180288.281469059349968.0..0
+training: 0
+subgraph instance: modeling_blenderbot_BlenderbotModel_construct_15 : 0x4f061a40
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:91~94, 4~45/    def construct(self, input_ids, attention_mask=None):/
+subgraph @modeling_blenderbot_BlenderbotModel_construct_15() {
+  %0(CNode_32) = resolve(NameSpace[Entry: 'modeling_blenderbot.BlenderbotModel.construct'], modeling_blenderbot.BlenderbotModel.construct)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+
+#------------------------> 0
+  %1(CNode_33) = %0(%para1_input_ids, None)
+      : (<Tensor[Int32], (1, 4)>, <None, NoShape>) -> (<null>)
+      #scope: (Default)
+  Return(%1)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 8~45/        return Seq2SeqLMOutput(logits=logits)/
+}
+# Order:
+#   1: @modeling_blenderbot_BlenderbotModel_construct_15:CNode_32{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Entry: 'modeling_blenderbot.BlenderbotModel.construct', [2]: ValueNode<Symbol> modeling_blenderbot.BlenderbotModel.construct}
+#   2: @modeling_blenderbot_BlenderbotModel_construct_15:CNode_33{[0]: CNode_32, [1]: param_input_ids, [2]: ValueNode<None> None}
+#   3: @modeling_blenderbot_BlenderbotModel_construct_15:CNode_34{[0]: ValueNode<Primitive> Return, [1]: CNode_33}
+
+
+subgraph attr:
+compile_phase: predict.1774231449259180288.281469059349968.0..0
+training: 0
+subgraph instance: modeling_blenderbot_BlenderbotModel_construct_16 : 0x4f0a0130
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:91~94, 4~45/    def construct(self, input_ids, attention_mask=None):/
+subgraph @modeling_blenderbot_BlenderbotModel_construct_16(%para0_input_ids, %para0_attention_mask) {
+  %0(CNode_35) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_blenderbot'], Seq2SeqLMOutput)
+      : (<External, NoShape>, <External, NoShape>) -> (<TypeType, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~30/        return Seq2SeqLMOutput(logits=logits)/
+  %1(CNode_36) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_dict)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %2(CNode_37) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %3(CNode_38) = %2("logits")
+      : (<String, NoShape>) -> (<Tuple[String], TupleShape(NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %4(CNode_39) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %5(CNode_40) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotModel::281469059349968>'], lm_head)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:93, 17~29/        logits = self.lm_head(encoder_outputs)/
+  %6(CNode_41) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotModel::281469059349968>'], encoder)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~38/        encoder_outputs = self.encoder(input_ids, attention_mask)/
+
+#------------------------> 1
+  %7(encoder_outputs) = %6(%para0_input_ids, %para0_attention_mask)
+      : (<Tensor[Int32], (1, 4)>, <None, NoShape>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~65/        encoder_outputs = self.encoder(input_ids, attention_mask)/
+  %8(logits) = %5(%7)
+      : (<null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:93, 17~46/        logits = self.lm_head(encoder_outputs)/
+  %9(CNode_42) = %4(%8)
+      : (<null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %10(CNode_43) = %1(%3, %9)
+      : (<Tuple[String], TupleShape(NoShape)>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  %11(CNode_44) = DoUnpackCall(%0, %10)
+      : (<TypeType, NoShape>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 15~45/        return Seq2SeqLMOutput(logits=logits)/
+  Return(%11)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:94, 8~45/        return Seq2SeqLMOutput(logits=logits)/
+}
+# Order:
+#   1: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_41{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotModel::281469059349968>', [2]: ValueNode<Symbol> encoder}
+#   2: @modeling_blenderbot_BlenderbotModel_construct_15:CNode_45{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @modeling_blenderbot_BlenderbotModel_construct_16:encoder_outputs{[0]: CNode_41, [1]: param_input_ids, [2]: param_attention_mask}
+#   4: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_40{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotModel::281469059349968>', [2]: ValueNode<Symbol> lm_head}
+#   5: @modeling_blenderbot_BlenderbotModel_construct_15:CNode_46{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   6: @modeling_blenderbot_BlenderbotModel_construct_16:logits{[0]: CNode_40, [1]: encoder_outputs}
+#   7: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_35{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_blenderbot', [2]: ValueNode<Symbol> Seq2SeqLMOutput}
+#   8: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_37{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   9: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_38{[0]: CNode_37, [1]: ValueNode<StringImm> logits}
+#  10: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_39{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_42{[0]: CNode_39, [1]: logits}
+#  12: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_36{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_dict}
+#  13: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_43{[0]: CNode_36, [1]: CNode_38, [2]: CNode_42}
+#  14: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_44{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_35, [2]: CNode_43}
+#  15: @modeling_blenderbot_BlenderbotModel_construct_16:CNode_47{[0]: ValueNode<Primitive> Return, [1]: CNode_44}
+
+
+subgraph attr:
+training: 0
+subgraph instance: modeling_blenderbot_BlenderbotEncoder_construct_17 : 0x4f0a7ee0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:72~81, 4~45/    def construct(self, input_ids, attention_mask=None):/
+subgraph @modeling_blenderbot_BlenderbotEncoder_construct_17(%para0_input_ids, %para0_attention_mask) {
+  %0(CNode_48) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:76, 24~49/        hidden_states = inputs_embeds + embed_pos/
+  %1(CNode_49) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], mul)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:73, 24~71/        inputs_embeds = self.embed_tokens(input_ids) * self.embed_scale/
+  %2(CNode_50) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>'], embed_tokens)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:73, 24~41/        inputs_embeds = self.embed_tokens(input_ids) * self.embed_scale/
+  %3(CNode_51) = %2(%para0_input_ids)
+      : (<Tensor[Int32], (1, 4)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:73, 24~52/        inputs_embeds = self.embed_tokens(input_ids) * self.embed_scale/
+  %4(CNode_52) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>'], embed_scale)
+      : (<External, NoShape>, <External, NoShape>) -> (<Float32, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:73, 55~71/        inputs_embeds = self.embed_tokens(input_ids) * self.embed_scale/
+  %5(inputs_embeds) = %1(%3, %4)
+      : (<Tensor[Float32], (1, 4, 64)>, <Float32, NoShape>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:73, 24~71/        inputs_embeds = self.embed_tokens(input_ids) * self.embed_scale/
+  %6(CNode_53) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>'], embed_positions)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:75, 20~40/        embed_pos = self.embed_positions(positions)/
+  %7(CNode_54) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_blenderbot'], mint)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 20~24/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %8(CNode_55) = getattr(%7, "arange")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 20~31/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %9(CNode_56) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 32~50/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %10(CNode_57) = getattr(%para0_input_ids, "shape")
+      : (<Tensor[Int32], (1, 4)>, <String, NoShape>) -> (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 32~47/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %11(CNode_58) = %9(%10, I64(1))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 32~50/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %12(CNode_59) = %8(%11)
+      : (<Int64, NoShape>) -> (<Tensor[Int64], (4)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 20~51/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %13(CNode_60) = getattr(%12, "expand_dims")
+      : (<Tensor[Int64], (4)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 20~63/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %14(positions) = %13(I64(0))
+      : (<Int64, NoShape>) -> (<Tensor[Int64], (1, 4)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:74, 20~66/        positions = mint.arange(input_ids.shape[1]).expand_dims(0)/
+  %15(embed_pos) = %6(%14)
+      : (<Tensor[Int64], (1, 4)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:75, 20~51/        embed_pos = self.embed_positions(positions)/
+  %16(hidden_states) = %0(%5, %15)
+      : (<Tensor[Float32], (1, 4, 64)>, <Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:76, 24~49/        hidden_states = inputs_embeds + embed_pos/
+
+#------------------------> 2
+  %17(CNode_61) = call @↵modeling_blenderbot_BlenderbotEncoder_construct_18(I64(0), %16)
+      : (<Int64, NoShape>, <Tensor[Float32], (1, 4, 64)>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~38/        encoder_outputs = self.encoder(input_ids, attention_mask)/
+  Return(%17)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+}
+# Order:
+#   1: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_50{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>', [2]: ValueNode<Symbol> embed_tokens}
+#   2: @modeling_blenderbot_BlenderbotEncoder_construct_62:CNode_63{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_51{[0]: CNode_50, [1]: param_input_ids}
+#   4: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_52{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>', [2]: ValueNode<Symbol> embed_scale}
+#   5: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_49{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> mul}
+#   6: @modeling_blenderbot_BlenderbotEncoder_construct_17:inputs_embeds{[0]: CNode_49, [1]: CNode_51, [2]: CNode_52}
+#   7: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_54{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_blenderbot', [2]: ValueNode<Symbol> mint}
+#   8: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_55{[0]: ValueNode<Primitive> getattr, [1]: CNode_54, [2]: ValueNode<StringImm> arange}
+#   9: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_56{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#  10: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_57{[0]: ValueNode<Primitive> getattr, [1]: param_input_ids, [2]: ValueNode<StringImm> shape}
+#  11: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_58{[0]: CNode_56, [1]: CNode_57, [2]: ValueNode<Int64Imm> 1}
+#  12: @modeling_blenderbot_BlenderbotEncoder_construct_62:CNode_64{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  13: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_59{[0]: CNode_55, [1]: CNode_58}
+#  14: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_60{[0]: ValueNode<Primitive> getattr, [1]: CNode_59, [2]: ValueNode<StringImm> expand_dims}
+#  15: @modeling_blenderbot_BlenderbotEncoder_construct_62:CNode_65{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  16: @modeling_blenderbot_BlenderbotEncoder_construct_17:positions{[0]: CNode_60, [1]: ValueNode<Int64Imm> 0}
+#  17: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_53{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>', [2]: ValueNode<Symbol> embed_positions}
+#  18: @modeling_blenderbot_BlenderbotEncoder_construct_62:CNode_66{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  19: @modeling_blenderbot_BlenderbotEncoder_construct_17:embed_pos{[0]: CNode_53, [1]: positions}
+#  20: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_48{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#  21: @modeling_blenderbot_BlenderbotEncoder_construct_17:hidden_states{[0]: CNode_48, [1]: inputs_embeds, [2]: embed_pos}
+#  22: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_67{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> len}
+#  23: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_68{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#  24: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_69{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> iter}
+#  25: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_70{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>', [2]: ValueNode<Symbol> layers}
+#  26: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_71{[0]: CNode_69, [1]: CNode_70}
+#  27: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_72{[0]: CNode_67, [1]: CNode_71}
+#  29: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_73{[0]: ValueNode<Primitive> Return, [1]: CNode_61}
+#  30: @modeling_blenderbot_BlenderbotEncoder_construct_17:CNode_61{[0]: ValueNode<FuncGraph> ↵modeling_blenderbot_BlenderbotEncoder_construct_18, [1]: ValueNode<Int64Imm> 0, [2]: hidden_states}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ↵modeling_blenderbot_BlenderbotEncoder_construct_18 : 0x4f0f4ca0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:72~81, 4~45/    def construct(self, input_ids, attention_mask=None):/
+subgraph @↵modeling_blenderbot_BlenderbotEncoder_construct_18 parent: [subgraph @modeling_blenderbot_BlenderbotEncoder_construct_17](%para0_@CNode_19, %para0_фhidden_states) {
+  %0(CNode_67) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %1(CNode_69) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], iter)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %2(CNode_70) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>'], layers)
+      : (<External, NoShape>, <External, NoShape>) -> (<Tuple[Func], TupleShape(NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78, 21~32/        for layer in self.layers:/
+  %3(CNode_71) = %1(%2)
+      : (<Tuple[Func], TupleShape(NoShape)>) -> (<Tuple[Func], TupleShape(NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %4(CNode_72) = %0(%3)
+      : (<Tuple[Func], TupleShape(NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %5(CNode_74) = MultitypeFuncGraph_less{(List, List), (Tensor, Number), (Tensor, Tensor), (Tuple, Tuple), (Number, Tensor), (String, String), (Number, Number)}(%para0_@CNode_19, %4)
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %6(CNode_75) = Switch(%5, @↻modeling_blenderbot_BlenderbotEncoder_construct_20, @↓modeling_blenderbot_BlenderbotEncoder_construct_76)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+
+#------------------------> 3
+  %7(CNode_77) = %6()
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  Return(%7)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+}
+# Order:
+#   1: @↵modeling_blenderbot_BlenderbotEncoder_construct_18:CNode_74{[0]: ValueNode<MultitypeFuncGraph> MetaFuncGraph-less.78, [1]: param_@CNode_19, [2]: CNode_72}
+#   2: @↵modeling_blenderbot_BlenderbotEncoder_construct_18:CNode_75{[0]: ValueNode<Primitive> Switch, [1]: CNode_74, [2]: ValueNode<FuncGraph> ↻modeling_blenderbot_BlenderbotEncoder_construct_20, [3]: ValueNode<FuncGraph> ↓modeling_blenderbot_BlenderbotEncoder_construct_76}
+#   3: @↵modeling_blenderbot_BlenderbotEncoder_construct_18:CNode_77{[0]: CNode_75}
+#   4: @↵modeling_blenderbot_BlenderbotEncoder_construct_18:CNode_79{[0]: ValueNode<Primitive> Return, [1]: CNode_77}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ↻modeling_blenderbot_BlenderbotEncoder_construct_20 : 0x4f0f8f00
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:72~81, 4~45/    def construct(self, input_ids, attention_mask=None):/
+subgraph @↻modeling_blenderbot_BlenderbotEncoder_construct_20 parent: [subgraph @↵modeling_blenderbot_BlenderbotEncoder_construct_18]() {
+  %0(CNode_80) = MultitypeFuncGraph_add{(COOTensor, COOTensor), (CSRTensor, CSRTensor), (Number, Number), (String, String), (Tensor, List), (Tuple, Tuple), (Dictionary, Dictionary), (Tensor, Number), (Number, Tensor), (Tuple, Tensor), (Tensor, Tuple), (COOTensor, Tensor), (List, List), (Tensor, COOTensor), (Tensor, Tensor), (List, Tensor), (RowTensor, Tensor), (NoneType, NoneType)}($(@↵modeling_blenderbot_BlenderbotEncoder_construct_18:para0_@CNode_19), I64(1))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %1(CNode_81) = StopGradient(%0)
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:72~81, 4~45/    def construct(self, input_ids, attention_mask=None):/
+  %2(CNode_68) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %3(CNode_69) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], iter)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %4(CNode_70) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoder::281469059534576>'], layers)
+      : (<External, NoShape>, <External, NoShape>) -> (<Tuple[Func], TupleShape(NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78, 21~32/        for layer in self.layers:/
+  %5(CNode_71) = %3(%4)
+      : (<Tuple[Func], TupleShape(NoShape)>) -> (<Tuple[Func], TupleShape(NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  %6(layer) = %2(%5, $(@↵modeling_blenderbot_BlenderbotEncoder_construct_18:para0_@CNode_19))
+      : (<Tuple[Func], TupleShape(NoShape)>, <Int64, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+
+#------------------------> 4
+  %7(hidden_states) = %6($(@↵modeling_blenderbot_BlenderbotEncoder_construct_18:para0_фhidden_states), $(@modeling_blenderbot_BlenderbotEncoder_construct_17:para0_attention_mask))
+      : (<Tensor[Float32], (1, 4, 64)>, <None, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:79, 28~64/            hidden_states = layer(hidden_states, attention_mask)/
+  %8(CNode_82) = call @↵modeling_blenderbot_BlenderbotEncoder_construct_18(%0, %7)
+      : (<Int64, NoShape>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:92, 26~38/        encoder_outputs = self.encoder(input_ids, attention_mask)/
+  %9(CNode_83) = Depend(%8, %1) primitive_attrs: {side_effect_propagate: I64(1)} cnode_attrs: {topo_sort_rhs_first: Bool(1)}
+      : (<null>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+  Return(%9)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:78~79, 8~64/        for layer in self.layers:/
+}
+# Order:
+#   1: @↻modeling_blenderbot_BlenderbotEncoder_construct_20:layer{[0]: CNode_68, [1]: CNode_71, [2]: param_@CNode_19}
+#   2: @↻modeling_blenderbot_BlenderbotEncoder_construct_20:CNode_80{[0]: ValueNode<MultitypeFuncGraph> MetaFuncGraph-add.2, [1]: param_@CNode_19, [2]: ValueNode<Int64Imm> 1}
+#   3: @↻modeling_blenderbot_BlenderbotEncoder_construct_84:CNode_85{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   4: @↻modeling_blenderbot_BlenderbotEncoder_construct_20:hidden_states{[0]: layer, [1]: param_фhidden_states, [2]: param_attention_mask}
+#   5: @↻modeling_blenderbot_BlenderbotEncoder_construct_84:CNode_86{[0]: ValueNode<FuncGraph> ↵modeling_blenderbot_BlenderbotEncoder_construct_87, [1]: CNode_19, [2]: hidden_states, [3]: param_attention_mask}
+#   6: @↻modeling_blenderbot_BlenderbotEncoder_construct_20:CNode_88{[0]: ValueNode<Primitive> Return, [1]: CNode_83}
+#   7: @↻modeling_blenderbot_BlenderbotEncoder_construct_20:CNode_82{[0]: ValueNode<FuncGraph> ↵modeling_blenderbot_BlenderbotEncoder_construct_18, [1]: CNode_80, [2]: hidden_states}
+
+
+subgraph attr:
+training: 0
+subgraph instance: modeling_blenderbot_BlenderbotEncoderLayer_construct_21 : 0x4f40c920
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:50~61, 4~28/    def construct(self, hidden_states, attention_mask=None):/
+subgraph @modeling_blenderbot_BlenderbotEncoderLayer_construct_21(%para0_residual, %para0_attention_mask) {
+  %0(CNode_89) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:60, 24~48/        hidden_states = residual + hidden_states/
+  %1(CNode_90) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], add)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:54, 24~48/        hidden_states = residual + hidden_states/
+  %2(CNode_91) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>'], self_attn)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:53, 24~38/        hidden_states = self.self_attn(hidden_states, hidden_states, hidden_states, attention_mask)/
+  %3(CNode_92) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>'], self_attn_layer_norm)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:52, 24~49/        hidden_states = self.self_attn_layer_norm(hidden_states)/
+  %4(hidden_states) = %3(%para0_residual)
+      : (<Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:52, 24~64/        hidden_states = self.self_attn_layer_norm(hidden_states)/
+
+#------------------------> 5
+  %5(hidden_states) = %2(%4, %4, %4, %para0_attention_mask)
+      : (<Tensor[Float32], (1, 4, 64)>, <Tensor[Float32], (1, 4, 64)>, <Tensor[Float32], (1, 4, 64)>, <None, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:53, 24~99/        hidden_states = self.self_attn(hidden_states, hidden_states, hidden_states, attention_mask)/
+  %6(residual) = %1(%para0_residual, %5)
+      : (<Tensor[Float32], (1, 4, 64)>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:54, 24~48/        hidden_states = residual + hidden_states/
+  %7(CNode_93) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>'], fc2)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:59, 24~32/        hidden_states = self.fc2(hidden_states)/
+  %8(CNode_94) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_blenderbot'], mint)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 24~28/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %9(CNode_95) = getattr(%8, "nn")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 24~31/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %10(CNode_96) = getattr(%9, "functional")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 24~42/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %11(CNode_97) = getattr(%10, "gelu")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 24~47/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %12(CNode_98) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>'], fc1)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 48~56/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %13(CNode_99) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>'], final_layer_norm)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:57, 24~45/        hidden_states = self.final_layer_norm(hidden_states)/
+  %14(hidden_states) = %13(%6)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:57, 24~60/        hidden_states = self.final_layer_norm(hidden_states)/
+  %15(CNode_100) = %12(%14)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 48~71/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %16(hidden_states) = %11(%15)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:58, 24~72/        hidden_states = mint.nn.functional.gelu(self.fc1(hidden_states))/
+  %17(hidden_states) = %7(%16)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:59, 24~47/        hidden_states = self.fc2(hidden_states)/
+  %18(hidden_states) = %0(%6, %17)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:60, 24~48/        hidden_states = residual + hidden_states/
+  Return(%18)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:61, 8~28/        return hidden_states/
+}
+# Order:
+#   1: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_92{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>', [2]: ValueNode<Symbol> self_attn_layer_norm}
+#   2: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_102{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_92, [1]: param_residual}
+#   4: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_91{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>', [2]: ValueNode<Symbol> self_attn}
+#   5: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_103{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   6: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_91, [1]: hidden_states, [2]: hidden_states, [3]: hidden_states, [4]: param_attention_mask}
+#   7: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_90{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#   8: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:residual{[0]: CNode_90, [1]: param_residual, [2]: hidden_states}
+#   9: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_99{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>', [2]: ValueNode<Symbol> final_layer_norm}
+#  10: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_104{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  11: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_99, [1]: residual}
+#  12: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_94{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_blenderbot', [2]: ValueNode<Symbol> mint}
+#  13: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_95{[0]: ValueNode<Primitive> getattr, [1]: CNode_94, [2]: ValueNode<StringImm> nn}
+#  14: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_96{[0]: ValueNode<Primitive> getattr, [1]: CNode_95, [2]: ValueNode<StringImm> functional}
+#  15: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_97{[0]: ValueNode<Primitive> getattr, [1]: CNode_96, [2]: ValueNode<StringImm> gelu}
+#  16: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_98{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>', [2]: ValueNode<Symbol> fc1}
+#  17: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_105{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  18: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_100{[0]: CNode_98, [1]: hidden_states}
+#  19: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_106{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  20: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_97, [1]: CNode_100}
+#  21: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_93{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotEncoderLayer::281469059542816>', [2]: ValueNode<Symbol> fc2}
+#  22: @modeling_blenderbot_BlenderbotEncoderLayer_construct_101:CNode_107{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  23: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_93, [1]: hidden_states}
+#  24: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_89{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> add}
+#  25: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:hidden_states{[0]: CNode_89, [1]: residual, [2]: hidden_states}
+#  26: @modeling_blenderbot_BlenderbotEncoderLayer_construct_21:CNode_108{[0]: ValueNode<Primitive> Return, [1]: hidden_states}
+
+
+subgraph attr:
+training: 0
+subgraph instance: modeling_blenderbot_BlenderbotAttention_construct_22 : 0x4f512bc0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:25~39, 4~41/    def construct(self, query, key, value, attention_mask=None):/
+subgraph @modeling_blenderbot_BlenderbotAttention_construct_22(%para0_query, %para0_key, %para0_value, %para0_attention_mask) {
+  %0(CNode_109) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 8~37/        bsz, tgt_len, _ = query.shape/
+  %1(CNode_110) = getattr(%para0_query, "shape")
+      : (<Tensor[Float32], (1, 4, 64)>, <String, NoShape>) -> (<Tuple[Int64*3], TupleShape(NoShape, NoShape, NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 26~37/        bsz, tgt_len, _ = query.shape/
+  %2(_) = %0(%1, I64(2))
+      : (<Tuple[Int64*3], TupleShape(NoShape, NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 8~37/        bsz, tgt_len, _ = query.shape/
+  %3(CNode_111) = StopGradient(%2)
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:25~39, 4~41/    def construct(self, query, key, value, attention_mask=None):/
+  %4(CNode_112) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], is_not)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33, 11~37/        if attention_mask is not None:/
+  %5(CNode_113) = %4(%para0_attention_mask, None)
+      : (<None, NoShape>, <None, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33, 11~37/        if attention_mask is not None:/
+  %6(CNode_114) = Cond(%5, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56/        if attention_mask is not None:/
+  %7(CNode_115) = Switch(%6, @✓modeling_blenderbot_BlenderbotAttention_construct_116, @✗modeling_blenderbot_BlenderbotAttention_construct_23)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56/        if attention_mask is not None:/
+
+#------------------------> 6
+  %8(CNode_117) = %7()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56/        if attention_mask is not None:/
+  %9(CNode_118) = call @↓modeling_blenderbot_BlenderbotAttention_construct_119(%8)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:53, 24~38/        hidden_states = self.self_attn(hidden_states, hidden_states, hidden_states, attention_mask)/
+  %10(CNode_120) = Depend(%9, %3) primitive_attrs: {side_effect_propagate: I64(1)} cnode_attrs: {topo_sort_rhs_first: Bool(1)}
+      : (<null>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:53, 24~38/        hidden_states = self.self_attn(hidden_states, hidden_states, hidden_states, attention_mask)/
+  Return(%10)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56/        if attention_mask is not None:/
+}
+# Order:
+#   1: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_110{[0]: ValueNode<Primitive> getattr, [1]: param_query, [2]: ValueNode<StringImm> shape}
+#   2: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_109{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#   3: @modeling_blenderbot_BlenderbotAttention_construct_22:bsz{[0]: CNode_109, [1]: CNode_110, [2]: ValueNode<Int64Imm> 0}
+#   4: @modeling_blenderbot_BlenderbotAttention_construct_22:tgt_len{[0]: CNode_109, [1]: CNode_110, [2]: ValueNode<Int64Imm> 1}
+#   5: @modeling_blenderbot_BlenderbotAttention_construct_22:_{[0]: CNode_109, [1]: CNode_110, [2]: ValueNode<Int64Imm> 2}
+#   6: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_121{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> q_proj}
+#   7: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_123{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   8: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_124{[0]: CNode_121, [1]: param_query}
+#   9: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_125{[0]: ValueNode<Primitive> getattr, [1]: CNode_124, [2]: ValueNode<StringImm> view}
+#  10: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_126{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> num_heads}
+#  11: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_127{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> head_dim}
+#  12: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_128{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  13: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_129{[0]: CNode_125, [1]: bsz, [2]: tgt_len, [3]: CNode_126, [4]: CNode_127}
+#  14: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_130{[0]: ValueNode<Primitive> getattr, [1]: CNode_129, [2]: ValueNode<StringImm> transpose}
+#  15: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_131{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  16: @modeling_blenderbot_BlenderbotAttention_construct_22:q{[0]: CNode_130, [1]: ValueNode<Int64Imm> 1, [2]: ValueNode<Int64Imm> 2}
+#  17: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_132{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> k_proj}
+#  18: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_133{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  19: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_134{[0]: CNode_132, [1]: param_key}
+#  20: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_135{[0]: ValueNode<Primitive> getattr, [1]: CNode_134, [2]: ValueNode<StringImm> view}
+#  21: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_136{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  22: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_137{[0]: CNode_136, [1]: ValueNode<Int64Imm> 1}
+#  23: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_138{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> num_heads}
+#  24: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_139{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> head_dim}
+#  25: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_140{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  26: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_141{[0]: CNode_135, [1]: bsz, [2]: CNode_137, [3]: CNode_138, [4]: CNode_139}
+#  27: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_142{[0]: ValueNode<Primitive> getattr, [1]: CNode_141, [2]: ValueNode<StringImm> transpose}
+#  28: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_143{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  29: @modeling_blenderbot_BlenderbotAttention_construct_22:k{[0]: CNode_142, [1]: ValueNode<Int64Imm> 1, [2]: ValueNode<Int64Imm> 2}
+#  30: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_144{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> v_proj}
+#  31: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_145{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  32: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_146{[0]: CNode_144, [1]: param_value}
+#  33: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_147{[0]: ValueNode<Primitive> getattr, [1]: CNode_146, [2]: ValueNode<StringImm> view}
+#  34: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_148{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  35: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_149{[0]: CNode_148, [1]: ValueNode<Int64Imm> 1}
+#  36: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_150{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> num_heads}
+#  37: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_151{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> head_dim}
+#  38: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_152{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  39: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_153{[0]: CNode_147, [1]: bsz, [2]: CNode_149, [3]: CNode_150, [4]: CNode_151}
+#  40: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_154{[0]: ValueNode<Primitive> getattr, [1]: CNode_153, [2]: ValueNode<StringImm> transpose}
+#  41: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_155{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  42: @modeling_blenderbot_BlenderbotAttention_construct_22:v{[0]: CNode_154, [1]: ValueNode<Int64Imm> 1, [2]: ValueNode<Int64Imm> 2}
+#  43: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_156{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_blenderbot', [2]: ValueNode<Symbol> mint}
+#  44: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_157{[0]: ValueNode<Primitive> getattr, [1]: CNode_156, [2]: ValueNode<StringImm> matmul}
+#  45: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_158{[0]: ValueNode<Primitive> getattr, [1]: k, [2]: ValueNode<StringImm> transpose}
+#  46: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_159{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  47: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_160{[0]: CNode_158, [1]: ValueNode<Int64Imm> 2, [2]: ValueNode<Int64Imm> 3}
+#  48: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_161{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  49: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_162{[0]: CNode_157, [1]: q, [2]: CNode_160}
+#  50: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_163{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_blenderbot', [2]: ValueNode<Symbol> math}
+#  51: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_164{[0]: ValueNode<Primitive> getattr, [1]: CNode_163, [2]: ValueNode<StringImm> sqrt}
+#  52: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_165{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>', [2]: ValueNode<Symbol> head_dim}
+#  53: @modeling_blenderbot_BlenderbotAttention_construct_122:CNode_166{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  54: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_167{[0]: CNode_164, [1]: CNode_165}
+#  55: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_168{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> truediv}
+#  56: @modeling_blenderbot_BlenderbotAttention_construct_22:attn_weights{[0]: CNode_168, [1]: CNode_162, [2]: CNode_167}
+#  57: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_112{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> is_not}
+#  58: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_113{[0]: CNode_112, [1]: param_attention_mask, [2]: ValueNode<None> None}
+#  59: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_114{[0]: ValueNode<Primitive> Cond, [1]: CNode_113, [2]: ValueNode<BoolImm> false}
+#  60: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_115{[0]: ValueNode<Primitive> Switch, [1]: CNode_114, [2]: ValueNode<FuncGraph> ✓modeling_blenderbot_BlenderbotAttention_construct_116, [3]: ValueNode<FuncGraph> ✗modeling_blenderbot_BlenderbotAttention_construct_23}
+#  61: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_117{[0]: CNode_115}
+#  62: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_118{[0]: ValueNode<FuncGraph> ↓modeling_blenderbot_BlenderbotAttention_construct_119, [1]: CNode_117}
+#  63: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_120{[0]: ValueNode<Primitive> Depend, [1]: CNode_118, [2]: CNode_111}
+#  64: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_169{[0]: ValueNode<Primitive> Return, [1]: CNode_120}
+#  65: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_170{[0]: ValueNode<Primitive> MakeTuple, [1]: bsz, [2]: tgt_len, [3]: CNode_126, [4]: CNode_127}
+#  66: @modeling_blenderbot_BlenderbotAttention_construct_22:CNode_171{[0]: ValueNode<Primitive> MakeTuple, [1]: ValueNode<Int64Imm> 1, [2]: ValueNode<Int64Imm> 2}
+
+
+subgraph attr:
+training: 0
+subgraph instance: ✗modeling_blenderbot_BlenderbotAttention_construct_23 : 0x4f52f3f0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:25~39, 4~41/    def construct(self, query, key, value, attention_mask=None):/
+subgraph @✗modeling_blenderbot_BlenderbotAttention_construct_23 parent: [subgraph @modeling_blenderbot_BlenderbotAttention_construct_22]() {
+  %0(CNode_168) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], truediv)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 23~83/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %1(CNode_156) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_blenderbot'], mint)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 23~27/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %2(CNode_157) = getattr(%1, "matmul")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 23~34/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %3(CNode_121) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], q_proj)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~23/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %4(CNode_124) = %3(%para0_query)
+      : (<Tensor[Float32], (1, 4, 64)>) -> (<Tensor[Float32], (1, 4, 64)>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~30/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %5(CNode_125) = getattr(%4, "view")
+      : (<Tensor[Float32], (1, 4, 64)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~35/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %6(CNode_109) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 8~37/        bsz, tgt_len, _ = query.shape/
+  %7(CNode_110) = getattr(%para0_query, "shape")
+      : (<Tensor[Float32], (1, 4, 64)>, <String, NoShape>) -> (<Tuple[Int64*3], TupleShape(NoShape, NoShape, NoShape)>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 26~37/        bsz, tgt_len, _ = query.shape/
+  %8(bsz) = %6(%7, I64(0))
+      : (<Tuple[Int64*3], TupleShape(NoShape, NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 8~37/        bsz, tgt_len, _ = query.shape/
+  %9(tgt_len) = %6(%7, I64(1))
+      : (<Tuple[Int64*3], TupleShape(NoShape, NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:26, 8~37/        bsz, tgt_len, _ = query.shape/
+  %10(CNode_126) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], num_heads)
+      : (<External, NoShape>, <External, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 50~64/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %11(CNode_127) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], head_dim)
+      : (<External, NoShape>, <External, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 66~79/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %12(CNode_129) = %5(%8, %9, %10, %11)
+      : (<Int64, NoShape>, <Int64, NoShape>, <Int64, NoShape>, <Int64, NoShape>) -> (<Tensor[Float32], (1, 4, 4, 16)>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~80/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %13(CNode_130) = getattr(%12, "transpose")
+      : (<Tensor[Float32], (1, 4, 4, 16)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~90/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+
+#------------------------> 7
+  %14(q) = %13(I64(1), I64(2))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %15(CNode_132) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], k_proj)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~23/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %16(CNode_134) = %15(%para0_key)
+      : (<Tensor[Float32], (1, 4, 64)>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~28/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %17(CNode_135) = getattr(%16, "view")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~33/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %18(CNode_136) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 39~41/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %19(CNode_137) = %18(I64(1))
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 39~41/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %20(CNode_138) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], num_heads)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 43~57/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %21(CNode_139) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], head_dim)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 59~72/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %22(CNode_141) = %17(%8, %19, %20, %21)
+      : (<Int64, NoShape>, <null>, <null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~73/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %23(CNode_142) = getattr(%22, "transpose")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~83/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %24(k) = %23(I64(1), I64(2))
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:29, 12~89/        k = self.k_proj(key).view(bsz, -1, self.num_heads, self.head_dim).transpose(1, 2)/
+  %25(CNode_158) = getattr(%24, "transpose")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 38~49/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %26(CNode_160) = %25(I64(2), I64(3))
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 38~55/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %27(CNode_162) = %2(%14, %26)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 23~56/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %28(CNode_163) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_blenderbot'], math)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 59~63/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %29(CNode_164) = getattr(%28, "sqrt")
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 59~68/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %30(CNode_165) = resolve(NameSpace[ClassMember: 'Namespace:modeling_blenderbot..<BlenderbotAttention::281469059543136>'], head_dim)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 69~82/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %31(CNode_167) = %29(%30)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 59~83/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  %32(attn_weights) = %0(%27, %31)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:32, 23~83/        attn_weights = mint.matmul(q, k.transpose(2, 3)) / math.sqrt(self.head_dim)/
+  Return(%32)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:33~34, 8~56/        if attention_mask is not None:/
+}
+# Order:
+#   1: @✗modeling_blenderbot_BlenderbotAttention_construct_172:CNode_173{[0]: ValueNode<FuncGraph> ↓modeling_blenderbot_BlenderbotAttention_construct_174, [1]: CNode_175, [2]: attn_weights, [3]: v, [4]: bsz, [5]: tgt_len}
+#   2: @✗modeling_blenderbot_BlenderbotAttention_construct_23:CNode_176{[0]: ValueNode<Primitive> Return, [1]: attn_weights}
+#   3: @✗modeling_blenderbot_BlenderbotAttention_construct_172:CNode_177{[0]: ValueNode<FuncGraph> ↓modeling_blenderbot_BlenderbotAttention_construct_174, [1]: attn_weights}
+
+
+subgraph attr:
+subgraph instance: deprecated_tensor_transpose_24 : 0x4f5bda20
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/ops/tensor_method.py:1189~1191/def deprecated_tensor_transpose(input, *axes):/
+subgraph @deprecated_tensor_transpose_24(%para0_input, %para0_axes) {
+  %0(q) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.ops.tensor_method'], transpose)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %1(q) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore.ops.tensor_method'], validator)
+      : (<External, NoShape>, <External, NoShape>) -> (<External, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %2(q) = getattr(%1, "check_transpose_axis")
+      : (<External, NoShape>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %3(q) = getattr(%para0_input, "ndim")
+      : (<Tensor[Float32], (1, 4, 4, 16)>, <String, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+
+#------------------------> 8
+  %4(q) = %2(%para0_axes, %3)
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  %5(q) = %0(%para0_input, %4)
+      : (<Tensor[Float32], (1, 4, 4, 16)>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+  Return(%5)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/blenderbot/test_case/../mindspore_code/modeling_blenderbot.py:28, 12~96/        q = self.q_proj(query).view(bsz, tgt_len, self.num_heads, self.head_dim).transpose(1, 2)/
+}
+# Order:
+#   1: @deprecated_tensor_transpose_24:q{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.ops.tensor_method', [2]: ValueNode<Symbol> validator}
+#   2: @deprecated_tensor_transpose_24:q{[0]: ValueNode<Primitive> getattr, [1]: q, [2]: ValueNode<StringImm> check_transpose_axis}
+#   3: @deprecated_tensor_transpose_24:q{[0]: ValueNode<Primitive> getattr, [1]: param_input, [2]: ValueNode<StringImm> ndim}
+#   4: @deprecated_tensor_transpose_178:CNode_179{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   5: @deprecated_tensor_transpose_24:q{[0]: q, [1]: param_axes, [2]: q}
+#   6: @deprecated_tensor_transpose_24:q{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore.ops.tensor_method', [2]: ValueNode<Symbol> transpose}
+#   7: @deprecated_tensor_transpose_178:CNode_180{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   8: @deprecated_tensor_transpose_24:q{[0]: q, [1]: param_input, [2]: q}
+#   9: @deprecated_tensor_transpose_24:q{[0]: ValueNode<Primitive> Return, [1]: q}
+
+
+subgraph attr:
+subgraph instance: check_transpose_axis_25 : 0x4f5c91b0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @check_transpose_axis_25(%para0_axes, %para0_ndim) {
+  %0(CNode_181) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], not_)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 7~15/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %1(CNode_182) = %0(%para0_axes)
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 7~15/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %2(CNode_183) = Cond(%1, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %3(CNode_184) = Switch(%2, @↰check_transpose_axis_185, @↱check_transpose_axis_186)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %4(CNode_187) = %3()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808, 20~54/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %5(CNode_188) = Cond(%4, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  %6(CNode_189) = Switch(%5, @✓check_transpose_axis_190, @✗check_transpose_axis_26)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+
+#------------------------> 9
+  %7(CNode_191) = %6()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  Return(%7)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+}
+# Order:
+#   1: @check_transpose_axis_25:CNode_192{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> len}
+#   2: @check_transpose_axis_25:CNode_181{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> not_}
+#   3: @check_transpose_axis_25:CNode_182{[0]: CNode_181, [1]: param_axes}
+#   4: @check_transpose_axis_25:CNode_183{[0]: ValueNode<Primitive> Cond, [1]: CNode_182, [2]: ValueNode<BoolImm> false}
+#   5: @check_transpose_axis_25:CNode_184{[0]: ValueNode<Primitive> Switch, [1]: CNode_183, [2]: ValueNode<FuncGraph> ↰check_transpose_axis_185, [3]: ValueNode<FuncGraph> ↱check_transpose_axis_186}
+#   6: @check_transpose_axis_25:CNode_187{[0]: CNode_184}
+#   7: @check_transpose_axis_25:CNode_188{[0]: ValueNode<Primitive> Cond, [1]: CNode_187, [2]: ValueNode<BoolImm> false}
+#   8: @check_transpose_axis_25:CNode_193{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> tuple}
+#   9: @check_transpose_axis_25:CNode_194{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> range}
+#  10: @check_transpose_axis_25:CNode_189{[0]: ValueNode<Primitive> Switch, [1]: CNode_188, [2]: ValueNode<FuncGraph> ✓check_transpose_axis_190, [3]: ValueNode<FuncGraph> ✗check_transpose_axis_26}
+#  11: @check_transpose_axis_25:CNode_191{[0]: CNode_189}
+#  12: @check_transpose_axis_25:CNode_195{[0]: ValueNode<Primitive> Return, [1]: CNode_191}
+#  13: @check_transpose_axis_25:CNode_196{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> isinstance}
+#  14: @check_transpose_axis_25:CNode_197{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> list}
+#  15: @check_transpose_axis_25:CNode_198{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> int}
+#  16: @check_transpose_axis_25:CNode_199{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:mindspore._checkparam', [2]: ValueNode<Symbol> type}
+
+
+subgraph attr:
+subgraph instance: ✗check_transpose_axis_26 : 0x4f5e5520
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @✗check_transpose_axis_26 parent: [subgraph @check_transpose_axis_25]() {
+
+#------------------------> 10
+  %0(CNode_200) = call @↓check_transpose_axis_27()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:808~809, 4~45/    if not axes or (len(axes) == 1 and axes[0] is None):/
+}
+# Order:
+#   1: @✗check_transpose_axis_26:CNode_200{[0]: ValueNode<FuncGraph> ↓check_transpose_axis_27}
+#   2: @✗check_transpose_axis_26:CNode_201{[0]: ValueNode<Primitive> Return, [1]: CNode_200}
+
+
+subgraph attr:
+subgraph instance: ↓check_transpose_axis_27 : 0x4f5e5f00
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @↓check_transpose_axis_27 parent: [subgraph @check_transpose_axis_25]() {
+  %0(CNode_202) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], eq)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~21/    if len(axes) == 1:/
+  %1(CNode_192) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %2(CNode_203) = %1($(@check_transpose_axis_25:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~16/    if len(axes) == 1:/
+  %3(CNode_204) = %0(%2, I64(1))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811, 7~21/    if len(axes) == 1:/
+  %4(CNode_205) = Cond(%3, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  %5(CNode_206) = Switch(%4, @✓↓check_transpose_axis_207, @✗↓check_transpose_axis_28)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+
+#------------------------> 11
+  %6(CNode_208) = %5()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  Return(%6)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+}
+# Order:
+#   1: @↓check_transpose_axis_27:CNode_209{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @↓check_transpose_axis_27:CNode_203{[0]: CNode_192, [1]: param_axes}
+#   4: @↓check_transpose_axis_27:CNode_202{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> eq}
+#   5: @↓check_transpose_axis_27:CNode_204{[0]: CNode_202, [1]: CNode_203, [2]: ValueNode<Int64Imm> 1}
+#   6: @↓check_transpose_axis_27:CNode_205{[0]: ValueNode<Primitive> Cond, [1]: CNode_204, [2]: ValueNode<BoolImm> false}
+#   7: @↓check_transpose_axis_27:CNode_206{[0]: ValueNode<Primitive> Switch, [1]: CNode_205, [2]: ValueNode<FuncGraph> ✓↓check_transpose_axis_207, [3]: ValueNode<FuncGraph> ✗↓check_transpose_axis_28}
+#   8: @↓check_transpose_axis_27:CNode_208{[0]: CNode_206}
+#   9: @↓check_transpose_axis_27:CNode_210{[0]: ValueNode<Primitive> Return, [1]: CNode_208}
+
+
+subgraph attr:
+subgraph instance: ✗↓check_transpose_axis_28 : 0x4f5f51b0
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @✗↓check_transpose_axis_28 parent: [subgraph @check_transpose_axis_25]() {
+
+#------------------------> 12
+  %0(CNode_211) = call @2↓check_transpose_axis_29()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+  Return(%0)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:811~823, 4~19/    if len(axes) == 1:/
+}
+# Order:
+#   1: @✗↓check_transpose_axis_28:CNode_211{[0]: ValueNode<FuncGraph> 2↓check_transpose_axis_29}
+#   2: @✗↓check_transpose_axis_28:CNode_212{[0]: ValueNode<Primitive> Return, [1]: CNode_211}
+
+
+subgraph attr:
+subgraph instance: 2↓check_transpose_axis_29 : 0x4f5f5b70
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+subgraph @2↓check_transpose_axis_29 parent: [subgraph @check_transpose_axis_25]() {
+
+#------------------------> 13
+  %0(CNode_213) = call @_check_dim_30()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:825, 4~16/    _check_dim()/
+  %1(CNode_214) = StopGradient(%0)
+      : (<null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799~826/def check_transpose_axis(axes, ndim):/
+  %2(CNode_215) = Depend($(@check_transpose_axis_25:para0_axes), %1) primitive_attrs: {side_effect_propagate: I64(1)} cnode_attrs: {topo_sort_rhs_first: Bool(1)}
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>, <null>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:799, 25~29/def check_transpose_axis(axes, ndim):/
+  Return(%2)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:826, 4~15/    return axes/
+}
+# Order:
+#   1: @2↓check_transpose_axis_29:CNode_213{[0]: ValueNode<FuncGraph> _check_dim_30}
+#   3: @2↓check_transpose_axis_29:CNode_216{[0]: ValueNode<Primitive> Return, [1]: CNode_215}
+
+
+subgraph attr:
+subgraph instance: _check_dim_30 : 0x4f5ca060
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:802~806, 4~75/    def _check_dim():/
+subgraph @_check_dim_30 parent: [subgraph @check_transpose_axis_25]() {
+  %0(CNode_217) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], ne)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~28/        if len(axes) != ndim:/
+  %1(CNode_192) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %2(CNode_218) = %1($(@check_transpose_axis_25:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~20/        if len(axes) != ndim:/
+  %3(CNode_219) = %0(%2, $(@check_transpose_axis_25:para0_ndim))
+      : (<Int64, NoShape>, <Int64, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~28/        if len(axes) != ndim:/
+  %4(CNode_220) = Cond(%3, Bool(0))
+      : (<Bool, NoShape>, <Bool, NoShape>) -> (<Bool, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+  %5(CNode_221) = Switch(%4, @✓_check_dim_31, @✗_check_dim_222)
+      : (<Bool, NoShape>, <Func, NoShape>, <Func, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+
+#------------------------> 14
+  %6(CNode_223) = %5()
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+  Return(%6)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804~806, 8~75/        if len(axes) != ndim:/
+}
+# Order:
+#   1: @_check_dim_30:CNode_224{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @_check_dim_30:CNode_218{[0]: CNode_192, [1]: param_axes}
+#   4: @_check_dim_30:CNode_217{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> ne}
+#   5: @_check_dim_30:CNode_219{[0]: CNode_217, [1]: CNode_218, [2]: param_ndim}
+#   6: @_check_dim_30:CNode_220{[0]: ValueNode<Primitive> Cond, [1]: CNode_219, [2]: ValueNode<BoolImm> false}
+#   7: @_check_dim_30:CNode_221{[0]: ValueNode<Primitive> Switch, [1]: CNode_220, [2]: ValueNode<FuncGraph> ✓_check_dim_31, [3]: ValueNode<FuncGraph> ✗_check_dim_222}
+#   8: @_check_dim_30:CNode_223{[0]: CNode_221}
+#   9: @_check_dim_30:CNode_225{[0]: ValueNode<Primitive> Return, [1]: CNode_223}
+
+
+subgraph attr:
+subgraph instance: ✓_check_dim_31 : 0x4f5cef90
+# In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:802~806, 4~75/    def _check_dim():/
+subgraph @✓_check_dim_31 parent: [subgraph @check_transpose_axis_25]() {
+  %0(CNode_192) = resolve(NameSpace[SymbolStr: 'Namespace:mindspore._checkparam'], len)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:804, 11~14/        if len(axes) != ndim:/
+  %1(CNode_226) = %0($(@check_transpose_axis_25:para0_axes))
+      : (<Tuple[Int64*2], TupleShape(NoShape, NoShape)>) -> (<Int64, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 29~74/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+  %2(CNode_227) = JoinedStr("For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got ", %1, " in the number of axes.") primitive_attrs: {variable_length_inputs: Bool(1), primitive_target: "CPU"}
+      : (<String, NoShape>, <Int64, NoShape>, <String, NoShape>) -> (<String, NoShape>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 29~74/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+
+#------------------------> 15
+  %3(CNode_228) = raise("ValueError", %2, "None") primitive_attrs: {variable_length_inputs: Bool(1), side_effect_io: Bool(1), primitive_target: "CPU"}
+      : (<String, NoShape>, <String, NoShape>, <String, NoShape>) -> (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+  Return(%3)
+      : (<null>)
+      #scope: (Default/encoder-BlenderbotEncoder/layers-CellList/0-BlenderbotEncoderLayer/self_attn-BlenderbotAttention)
+      # In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_checkparam.py:805~806, 12~75/            raise ValueError(f"For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, " \/
+}
+# Order:
+#   1: @✓_check_dim_31:CNode_229{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   3: @✓_check_dim_31:CNode_226{[0]: CNode_192, [1]: param_axes}
+#   4: @✓_check_dim_31:CNode_227{[0]: ValueNode<Primitive> JoinedStr, [1]: ValueNode<StringImm> For Tensor.transpose, the number of axes must be equal to the dimension of Tensor, but got , [2]: CNode_226, [3]: ValueNode<StringImm>  in the number of axes.}
+#   5: @✓_check_dim_31:CNode_228{[0]: ValueNode<Primitive> raise, [1]: ValueNode<StringImm> ValueError, [2]: CNode_227, [3]: ValueNode<StringImm> None}
+#   6: @✓_check_dim_31:CNode_230{[0]: ValueNode<Primitive> Return, [1]: CNode_228}
+
+
+# ===============================================================================================
+# The total of function graphs in evaluation stack: 16/17 (Ignored 1 internal frames).
+# ===============================================================================================
+
+
+# ===============================================================================================
+# The rest function graphs are the following:
+# ===============================================================================================
+No more function graphs.
+

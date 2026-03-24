@@ -4,7 +4,7 @@
 import math
 from typing import Optional, Tuple
 import mindspore
-from mindspore import nn, ops
+from mindspore import nn, mint, ops
 from mindspore import mint
 
 from mindspore import mint

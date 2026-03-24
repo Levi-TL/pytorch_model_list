@@ -24,7 +24,7 @@ class CodeGenModel(PreTrainedModel):
         super().__init__(config)
         self.embed_dim = config.n_embd
         self.wte = nn.Embedding(config.vocab_size, self.embed_dim)
-        self.drop = nn.Dropout(config.embd_pdrop)
+        self.drop = mint.nn.Dropout(p=config.embd_pdrop)
         self.ln_f = nn.LayerNorm((self.embed_dim,), epsilon=config.layer_norm_epsilon)
         self.post_init()
 

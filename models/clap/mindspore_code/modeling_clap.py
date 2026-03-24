@@ -33,7 +33,7 @@ class ClapAttention(nn.Cell):
         self.dropout = getattr(config, 'attention_probs_dropout_prob', 
                               getattr(config, 'attention_dropout', 0.0))
         self.softmax = nn.Softmax(axis=-1)
-        self.dropout_layer = nn.Dropout(p=self.dropout)
+        self.dropout_layer = mint.nn.Dropout(p=self.dropout)
 
     def construct(self, hidden_states, attention_mask=None):
         batch_size, seq_len, _ = hidden_states.shape
@@ -70,7 +70,7 @@ class ClapMLP(nn.Cell):
         else:
             self.activation = gelu
         
-        self.dropout = nn.Dropout(getattr(config, 'hidden_dropout_prob', 0.0))
+        self.dropout = mint.nn.Dropout(p=getattr(config, 'hidden_dropout_prob', 0.0))
 
     def construct(self, hidden_states):
         hidden_states = self.fc1(hidden_states)
@@ -110,7 +110,7 @@ class ClapTextEmbeddings(nn.Cell):
         self.token_type_embeddings = nn.Embedding(config.type_vocab_size, config.hidden_size)
         
         self.LayerNorm = nn.LayerNorm((config.hidden_size,), epsilon=config.layer_norm_eps)
-        self.dropout = nn.Dropout(config.hidden_dropout_prob)
+        self.dropout = mint.nn.Dropout(p=config.hidden_dropout_prob)
         self.expand_dims = ops.ExpandDims()
 
     def construct(self, input_ids, token_type_ids=None):

@@ -1,0 +1,198 @@
+# ===============================================================================================
+# The following shows the last analyze fail log message.
+# ===============================================================================================
+
+----------------------------------------------------
+- Caught exception:
+----------------------------------------------------
+The parameters number of the function is 2, but the number of provided arguments is 4.
+FunctionGraph : expand_5
+NodeInfo: In file /home/leiwei/miniconda3/envs/leiwei/lib/python3.10/site-packages/mindspore/_extends/parse/standard_method.py:4163~4168
+def expand(input, size):
+
+----------------------------------------------------
+- C++ Call Stack: (For framework developers)
+----------------------------------------------------
+mindspore/ccsrc/frontend/jit/ps/static_analysis/evaluator.cc:417 Eval
+
+----------------------------------------------------
+- The Traceback of Net Construct Code:
+----------------------------------------------------
+# 0 In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~109
+        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+# ===============================================================================================
+# The following shows the IR when the function graphs evaluation fails to help locate the problem.
+# You can search the last ------------------------> to the node which is evaluated failure.
+# Refer to https://www.mindspore.cn/search?inputValue=analyze_fail.ir to get more instructions.
+# ===============================================================================================
+
+# IR entry: @modeling_detr_DetrModel_construct_6
+# Total subgraphs: 0
+
+# Attrs:
+compile_phase: train.1774321449798726656.281467978455840.0..0
+
+# Total params: 2
+# Params:
+%para1_pixel_values: <null>
+%para2_query_position_embeddings.embedding_table: <Ref[Tensor[Float32]], (10, 64), ref_key=query_position_embeddings.embedding_table, is_parameter>  :  has_default
+
+subgraph attr:
+compile_phase: train.1774321449798726656.281467978455840.0..0
+subgraph instance: modeling_detr_DetrModel_construct_6 : 0x38a3eb50
+# In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:31~39, 4~9/    def construct(self, pixel_values):/
+subgraph @modeling_detr_DetrModel_construct_6() {
+  %0(CNode_7) = resolve(NameSpace[Entry: 'modeling_detr.DetrModel.construct'], modeling_detr.DetrModel.construct)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+
+#------------------------> 0
+  %1(CNode_8) = %0(%para1_pixel_values)
+      : (<Tensor[Float32], (2, 3, 64, 64)>) -> (<null>)
+      #scope: (Default)
+  Return(%1)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 8~9/        return DetrModelOutput(/
+}
+# Order:
+#   1: @modeling_detr_DetrModel_construct_6:CNode_7{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Entry: 'modeling_detr.DetrModel.construct', [2]: ValueNode<Symbol> modeling_detr.DetrModel.construct}
+#   2: @modeling_detr_DetrModel_construct_6:CNode_8{[0]: CNode_7, [1]: param_pixel_values}
+#   3: @modeling_detr_DetrModel_construct_6:CNode_9{[0]: ValueNode<Primitive> Return, [1]: CNode_8}
+
+
+subgraph attr:
+compile_phase: train.1774321449798726656.281467978455840.0..0
+subgraph instance: modeling_detr_DetrModel_construct_6 : 0x38a555d0
+# In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:31~39, 4~9/    def construct(self, pixel_values):/
+subgraph @modeling_detr_DetrModel_construct_6(%para0_pixel_values) {
+  %0(CNode_10) = resolve(NameSpace[SymbolStr: 'Namespace:modeling_detr'], DetrModelOutput)
+      : (<External, NoShape>, <External, NoShape>) -> (<TypeType, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36, 15~30/        return DetrModelOutput(/
+  %1(CNode_11) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], make_dict)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %2(CNode_12) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %3(CNode_13) = %2("last_hidden_state", "encoder_hidden_states")
+      : (<String, NoShape>, <String, NoShape>) -> (<Tuple[String*2], TupleShape(NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %4(CNode_14) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], MakeTuple)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %5(CNode_15) = resolve(NameSpace[ClassMember: 'Namespace:modeling_detr..<DetrModel::281467978455840>'], query_position_embeddings)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~53/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %6(CNode_16) = getattr(%5, "embedding_table")
+      : (<Func, NoShape>, <String, NoShape>) -> (<Ref[Tensor[Float32]], (10, 64)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~69/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %7(CNode_17) = getattr(%6, "unsqueeze")
+      : (<Ref[Tensor[Float32]], (10, 64)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~79/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %8(CNode_18) = %7(I64(0))
+      : (<Int64, NoShape>) -> (<Tensor[Float32], (1, 10, 64)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~82/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %9(CNode_19) = getattr(%8, "expand")
+      : (<Tensor[Float32], (1, 10, 64)>, <String, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~89/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %10(CNode_20) = resolve(NameSpace[CommonOPS: 'Namespace:mindspore._extends.parse.trope'], getitem)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:32, 21~42/        batch_size = pixel_values.shape[0]/
+  %11(CNode_21) = getattr(%para0_pixel_values, "shape")
+      : (<Tensor[Float32], (2, 3, 64, 64)>, <String, NoShape>) -> (<Tuple[Int64*4], TupleShape(NoShape, NoShape, NoShape, NoShape)>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:32, 21~39/        batch_size = pixel_values.shape[0]/
+  %12(batch_size) = %10(%11, I64(0))
+      : (<Tuple[Int64*4], TupleShape(NoShape, NoShape, NoShape, NoShape)>, <Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:32, 21~42/        batch_size = pixel_values.shape[0]/
+  %13(CNode_22) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 102~104/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %14(CNode_23) = %13(I64(1))
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 102~104/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %15(CNode_24) = resolve(NameSpace[Ast: 'Namespace:mindspore._extends.parse.trope'], neg)
+      : (<External, NoShape>, <External, NoShape>) -> (<Func, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 106~108/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %16(CNode_25) = %15(I64(1))
+      : (<Int64, NoShape>) -> (<Int64, NoShape>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 106~108/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+
+#------------------------> 1
+  %17(query_embeds) = %9(%12, %14, %16)
+      : (<Int64, NoShape>, <Int64, NoShape>, <Int64, NoShape>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:34, 23~109/        query_embeds = self.query_position_embeddings.embedding_table.unsqueeze(0).expand(batch_size, -1, -1)/
+  %18(CNode_26) = %4(%17, %17)
+      : (<null>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %19(CNode_27) = %1(%3, %18)
+      : (<Tuple[String*2], TupleShape(NoShape, NoShape)>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  %20(CNode_28) = DoUnpackCall(%0, %19)
+      : (<TypeType, NoShape>, <null>) -> (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 15~9/        return DetrModelOutput(/
+  Return(%20)
+      : (<null>)
+      #scope: (Default)
+      # In file /data/leiwei/modelcode/pytorch_model_list/models/detr/test_case/../mindspore_code/modeling_detr.py:36~39, 8~9/        return DetrModelOutput(/
+}
+# Order:
+#   1: @modeling_detr_DetrModel_construct_6:CNode_20{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> getitem}
+#   2: @modeling_detr_DetrModel_construct_6:CNode_21{[0]: ValueNode<Primitive> getattr, [1]: param_pixel_values, [2]: ValueNode<StringImm> shape}
+#   3: @modeling_detr_DetrModel_construct_6:batch_size{[0]: CNode_20, [1]: CNode_21, [2]: ValueNode<Int64Imm> 0}
+#   4: @modeling_detr_DetrModel_construct_6:CNode_15{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> ClassMember: 'Namespace:modeling_detr..<DetrModel::281467978455840>', [2]: ValueNode<Symbol> query_position_embeddings}
+#   5: @modeling_detr_DetrModel_construct_6:CNode_16{[0]: ValueNode<Primitive> getattr, [1]: CNode_15, [2]: ValueNode<StringImm> embedding_table}
+#   6: @modeling_detr_DetrModel_construct_6:CNode_17{[0]: ValueNode<Primitive> getattr, [1]: CNode_16, [2]: ValueNode<StringImm> unsqueeze}
+#   7: @modeling_detr_DetrModel_construct_6:CNode_29{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#   9: @modeling_detr_DetrModel_construct_6:CNode_18{[0]: CNode_17, [1]: ValueNode<Int64Imm> 0}
+#  10: @modeling_detr_DetrModel_construct_6:CNode_19{[0]: ValueNode<Primitive> getattr, [1]: CNode_18, [2]: ValueNode<StringImm> expand}
+#  11: @modeling_detr_DetrModel_construct_6:CNode_22{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  12: @modeling_detr_DetrModel_construct_6:CNode_23{[0]: CNode_22, [1]: ValueNode<Int64Imm> 1}
+#  13: @modeling_detr_DetrModel_construct_6:CNode_24{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> Ast: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> neg}
+#  14: @modeling_detr_DetrModel_construct_6:CNode_25{[0]: CNode_24, [1]: ValueNode<Int64Imm> 1}
+#  15: @modeling_detr_DetrModel_construct_6:CNode_30{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  17: @modeling_detr_DetrModel_construct_6:query_embeds{[0]: CNode_19, [1]: batch_size, [2]: CNode_23, [3]: CNode_25}
+#  18: @modeling_detr_DetrModel_construct_6:CNode_10{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> SymbolStr: 'Namespace:modeling_detr', [2]: ValueNode<Symbol> DetrModelOutput}
+#  19: @modeling_detr_DetrModel_construct_6:CNode_12{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  20: @modeling_detr_DetrModel_construct_6:CNode_13{[0]: CNode_12, [1]: ValueNode<StringImm> last_hidden_state, [2]: ValueNode<StringImm> encoder_hidden_states}
+#  21: @modeling_detr_DetrModel_construct_6:CNode_14{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> MakeTuple}
+#  22: @modeling_detr_DetrModel_construct_6:CNode_26{[0]: CNode_14, [1]: query_embeds, [2]: query_embeds}
+#  23: @modeling_detr_DetrModel_construct_6:CNode_11{[0]: ValueNode<Primitive> resolve, [1]: ValueNode<NameSpace> CommonOPS: 'Namespace:mindspore._extends.parse.trope', [2]: ValueNode<Symbol> make_dict}
+#  24: @modeling_detr_DetrModel_construct_6:CNode_27{[0]: CNode_11, [1]: CNode_13, [2]: CNode_26}
+#  25: @modeling_detr_DetrModel_construct_6:CNode_28{[0]: ValueNode<Primitive> DoUnpackCall, [1]: CNode_10, [2]: CNode_27}
+#  26: @modeling_detr_DetrModel_construct_6:CNode_9{[0]: ValueNode<Primitive> Return, [1]: CNode_28}
+
+
+# ===============================================================================================
+# The total of function graphs in evaluation stack: 2
+# ===============================================================================================
+
+
+# ===============================================================================================
+# The rest function graphs are the following:
+# ===============================================================================================
+No more function graphs.
+

@@ -32,7 +32,7 @@ class CLIPSegAttention(nn.Cell):
         
         self.dropout = getattr(config, 'attention_dropout', 0.0)
         self.softmax = nn.Softmax(axis=-1)
-        self.dropout_layer = nn.Dropout(p=self.dropout)
+        self.dropout_layer = mint.nn.Dropout(p=self.dropout)
 
     def construct(self, hidden_states, attention_mask=None):
         batch_size, seq_len, _ = hidden_states.shape
@@ -62,7 +62,7 @@ class CLIPSegMLP(nn.Cell):
         self.fc1 = nn.Dense(config.hidden_size, config.intermediate_size, has_bias=True)
         self.fc2 = nn.Dense(config.intermediate_size, config.hidden_size, has_bias=True)
         self.activation = quick_gelu
-        self.dropout = nn.Dropout(getattr(config, 'attention_dropout', 0.0))
+        self.dropout = mint.nn.Dropout(p=getattr(config, 'attention_dropout', 0.0))
 
     def construct(self, hidden_states):
         hidden_states = self.fc1(hidden_states)

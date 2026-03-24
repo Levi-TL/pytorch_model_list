@@ -48,12 +48,12 @@ class TestLlamaRMSNorm:
         rms_norm.weight.set_data(mint.ones((hidden_size,)))
         
         # All ones input
-        x = mint.ones(batch_size=1, seq_len=1, hidden_size=hidden_size)
+        x = mint.ones((1, 1, hidden_size))
         output = rms_norm(x)
         
         # RMS of all-ones vector = 1, so normalized = 1 / 1 = 1
         expected = mint.ones((1, 1, hidden_size))
-        assert mint.allclose(output, expected, atol=1e-5).asnumpy()
+        assert mint.allclose(output, expected, atol=1e-5)
 
     def test_rmsnorm_eps(self):
         """Test RMSNorm epsilon prevents division by zero."""
@@ -137,7 +137,7 @@ class TestLlamaRotaryEmbedding:
         cos, sin = rope(x, position_ids)
         
         # Position 0 and 1 should have different embeddings
-        assert not mint.allclose(cos[:, 0, :], cos[:, 1, :], atol=1e-5).asnumpy()
+        assert not mint.allclose(cos[:, 0, :], cos[:, 1, :], atol=1e-5)
 
 
 @pytest.mark.mindspore
@@ -156,7 +156,7 @@ class TestRotateHalf:
         x = ms.Tensor([[[1.0, 2.0, 3.0, 4.0]]])
         output = rotate_half(x)
         expected = ms.Tensor([[[-3.0, -4.0, 1.0, 2.0]]])
-        assert mint.allclose(output, expected).asnumpy()
+        assert mint.allclose(output, expected)
 
 
 @pytest.mark.mindspore
@@ -202,7 +202,7 @@ class TestRepeatKV:
         hidden_states = mint.randn(2, 4, 10, 16)
         output = repeat_kv(hidden_states, 1)
         
-        assert mint.allclose(output, hidden_states).asnumpy()
+        assert mint.allclose(output, hidden_states)
 
 
 @pytest.mark.mindspore
@@ -449,7 +449,7 @@ class TestLlamaModel:
         output1 = model(input_ids)
         output2 = model(input_ids)
         
-        assert mint.allclose(output1.last_hidden_state, output2.last_hidden_state).asnumpy()
+        assert mint.allclose(output1.last_hidden_state, output2.last_hidden_state)
 
 
 if __name__ == "__main__":

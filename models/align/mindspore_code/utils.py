@@ -6,7 +6,7 @@ import json
 import numpy as np
 from typing import Optional, Union, Dict, Any, List
 
-from mindspore import nn
+from mindspore import nn, mint
 import mindspore.mint as mint
 
 # ---------- Config / Model Base ----------

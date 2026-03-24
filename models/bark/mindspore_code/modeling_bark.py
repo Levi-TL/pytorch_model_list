@@ -1,7 +1,7 @@
 # Copyright 2023 Bark model - MindSpore version (simplified)
 import math
 import mindspore
-from mindspore import nn, ops
+from mindspore import nn, mint, ops
 from mindspore import mint
 
 try:
