@@ -65,126 +65,55 @@ description: Converts PyTorch model code to MindSpore by direct LLM-driven edits
 
 ---
 
-## 步骤 3：转换
+## 步骤 3：转换（使用 `ms-model-conversion` skill）
 
-**执行前**：必须阅读 `PyTorch_MindSpore_API_MAPPING.md` 第 0.3.1 节（一对一映射约束）、第 0.5 节（强制规则）、第 0.6 节（转换检查清单）、第 2–3 节（层与张量映射）、第 8.1 节（易错点），按表逐项转换，**不得删减 docstring 或精简实现**。
+> **📌 本步骤已提取为独立 skill**：`/ms-model-conversion`
+> 
+> 详细转换规则、映射表、校验命令请参考：`/ms-model-conversion`
+
+**执行前**：必须先阅读 `ms-model-conversion` skill 的全部内容，了解：
+- 核心转换规则（torch 清零、forward→construct、基础映射）
+- 强制映射规则（nn 层必须用 mint.nn）
+- 激活函数映射（F.xx → mint.nn.functional.xx）
+- 7 项校验命令（必须全部通过）
+- 10 项自检清单
 
 **输入**：`decoupling_code/`  
 **产出**：`models/<model>/mindspore_code/`
 
 **处理顺序**：utils → configuration → modeling → auxiliary
 
-**torch 必须彻底清零**（三处均需处理，否则视为转换未完成）：
-| 范围 | 要求 | 示例 |
-|------|------|------|
-| **可执行代码** | 所有 `torch.xxx`、`@torch.no_grad`、`torch.inference_mode` 等一律改为 `mint.xxx` 或移除；不得出现 `import torch` / `from torch` | `torch.ones_like(x)` → `mint.ones(x.shape, dtype=x.dtype)`；`torch.tensor(..., device=)` → `mint.tensor(..., dtype=)` 并去掉 device |
-| **类型注解** | 参数/返回值中的 `torch.Tensor`、`torch.LongTensor` 等改为 `Tensor` 或 `mindspore.Tensor`（可从 mindspore 导入） | `def f(x: torch.FloatTensor)` → `def f(x: Tensor)` |
-| **Docstring / 示例** | docstring 与示例代码中的 `torch.FloatTensor`、`torch.LongTensor`、`>>> import torch`、`>>> torch.xxx` 等改为「Tensor」或 MindSpore 等价描述/示例，避免残留 torch 字样导致误判 | 可统一写为「`Tensor` of shape (...)」；示例改为 MindSpore 或删除/标注为 PyTorch 示例 |
+**执行方式**：
+1. 阅读 `ms-model-conversion` skill 了解完整规则
+2. 按规则逐文件转换（torch→mint, forward→construct, nn→mint.nn 等）
+3. **必须执行 7 项校验命令**（详见 `ms-model-conversion`）
+4. 全部通过后，勾选 10 项自检清单
+5. 进入步骤 4
 
-**方法名**：所有 `def forward(` 必须改为 `def construct(`，**不允许** mindspore_code 中出现 `def forward(`。
-
-**强制映射规则**（不得违反）：
-
-| 类别 | 正确 | 勿用 |
-|------|------|------|
-| 全连接层 | `mint.nn.Linear(in, out, bias=...)` | `nn.Dense`、`has_bias` |
-| 张量操作 | `mint.cat/matmul/softmax/transpose/zeros/ones/randn` | `ops.cat`、`ops.matmul` 等 |
-| masked_scatter | `tensor.masked_scatter(mask, source)` | 自定义 `masked_scatter` 函数 |
-| 导入 | `from mindspore import nn, mint` | 仅用 `ops` 替代 `mint` |
-
-**⚠️ 关键：nn 层必须统一使用 mint.nn（不得混用）**
-
-以下层**必须**使用 `mint.nn`，禁止直接使用 `nn`：
-
-| PyTorch 层 | 正确用法（必须） | 错误用法（禁止） | 参数差异说明 |
-|------------|-----------------|-----------------|-------------|
-| `nn.Embedding` | `mint.nn.Embedding(num, dim)` | `nn.Embedding` | 相同 |
-| `nn.Linear` | `mint.nn.Linear(in, out, bias=True)` | `nn.Dense`、`nn.Linear` | 使用 `bias` 而非 `has_bias` |
-| `nn.LayerNorm` | `mint.nn.LayerNorm((shape,), eps=1e-5)` | `nn.LayerNorm` | 使用 `eps` 而非 `epsilon` |
-| `nn.Dropout` | `mint.nn.Dropout(p=0.1)` | `nn.Dropout(keep_prob=0.9)` | 使用 `p`（丢弃概率），而非 `keep_prob` |
-| `nn.Conv1d` | `mint.nn.Conv1d(in, out, kernel, ...)` | `nn.Conv1d` | MindSpore 为 4D 输入，需注意 reshape |
-| `nn.Conv2d` | `mint.nn.Conv2d(in, out, kernel, ...)` | `nn.Conv2d` | 相同 |
-| `nn.AvgPool1d` | `mint.nn.AvgPool1d(kernel, stride)` | `nn.AvgPool1d` | 相同 |
-| `nn.MultiheadAttention` | `mint.nn.MultiheadAttention(embed_dim, num_heads)` | `nn.MultiheadAttention` | 相同 |
-| `nn.Sequential` | `mint.nn.Sequential(*layers)` | `nn.SequentialCell` | 使用 `Sequential` 而非 `SequentialCell` |
-| `nn.CrossEntropyLoss` | `mint.nn.CrossEntropyLoss()` | `nn.CrossEntropyLoss` | 相同 |
-| `nn.Softmax` | `mint.nn.Softmax(dim=-1)` 或 `mint.nn.functional.softmax` | `nn.Softmax` | 相同 |
-
-**激活函数必须使用 mint.nn.functional（严禁直接使用 mint.xx）**：
-
-PyTorch 中 `torch.nn.functional.xx`（通常别名为 `F.xx`）必须映射到 MindSpore 的 `mindspore.mint.nn.functional.xx`：
-
-```python
-# PyTorch 风格
-import torch.nn.functional as F
-x = F.gelu(x)
-x = F.relu(x)
-x = F.softmax(x, dim=-1)
-
-# ✅ 正确的 MindSpore 映射
-import mindspore.mint.nn.functional as F
-x = F.gelu(x)
-x = F.relu(x)
-x = F.softmax(x, dim=-1)
-
-# 或者使用完整路径
-x = mint.nn.functional.gelu(x)
-```
-
-**严禁以下错误用法**（这些接口不存在）：
-- ❌ `mint.gelu(x)` - 不存在
-- ❌ `mint.relu(x)` - 不存在
-- ❌ `mint.silu(x)` - 不存在
-- ❌ `mint.softmax(x)` - 不存在
-- ❌ `ops.gelu(x)` - 不符合规范
-
-**激活函数映射表**：
-
-| PyTorch (F.xx) | 正确用法（必须） | 错误用法（禁止） |
-|---------------|-----------------|-----------------|
-| `F.gelu` | `mint.nn.functional.gelu` | `mint.gelu` |
-| `F.relu` | `mint.nn.functional.relu` | `mint.relu` |
-| `F.silu` / `F.swish` | `mint.nn.functional.silu` | `mint.silu` |
-| `F.softmax` | `mint.nn.functional.softmax` | `mint.softmax` |
-| `F.tanh` | `mint.nn.functional.tanh` | `mint.tanh` |
-| `F.sigmoid` | `mint.nn.functional.sigmoid` | `mint.sigmoid` |
-| `F.dropout` | `mint.nn.functional.dropout` | - |
-
-**必须导入 mint 的检查**：
-```python
-# ✅ 正确
-from mindspore import nn, mint
-
-# ❌ 错误（会导致使用 nn.Embedding 等非 mint 接口）
-from mindspore import nn
-```
-
-**一对一映射**（必须遵守）：
-- 源文件 N 个类 → 目标文件 N 个类；N 个方法 → N 个方法
-- 不删除、不合并类或方法； docstring 结构保留，仅将其中 torch 相关表述改为 Tensor/MindSpore
-- 目标文件行数应与源文件接近（通常相差 < 15%），结构逐块对应
-
-**基础映射**：`nn.Module` → `nn.Cell`；`forward` → `construct`；`torch.` → `mint.`；`device=` / `requires_grad=` / `torch.jit.is_tracing()` → 移除
-
-**易错**：`mint.cat`（勿用 concat）；`mint.zeros((...))` 需 tuple；dtype 用 `mindspore.int32` 勿用 `mint.int64`
-
-**规则源**：`PyTorch_MindSpore_API_MAPPING.md`；**速查**：`.cursor/skills/pytorch-mindspore-conversion/reference.md`
-
-**校验**（**必须执行且全部通过**后方可进入步骤 4；若任一项有输出则回到步骤 3 补全）：
-
+**关键校验**（简要版，完整命令见 `ms-model-conversion`）：
 ```bash
-# 1. torch 与 forward 残留（必须为空）
-rg "torch\.|def forward\(" models/<model>/mindspore_code/   # 无匹配
-rg "import torch|from torch" models/<model>/mindspore_code/ # 无匹配
-
-# 2. 强制规则
-rg "ops\.(cat|matmul|softmax|transpose|zeros|ones|randn|cast|broadcast)" models/<model>/mindspore_code/  # 应为空
-rg "nn\.Dense|has_bias" models/<model>/mindspore_code/  # 应为空
-
-# 3. 一对一映射（逐文件对比 modeling_*.py）
-grep -c "^class " models/<model>/decoupling_code/modeling_*.py models/<model>/mindspore_code/modeling_*.py  # 类数应相同
-wc -l models/<model>/decoupling_code/modeling_*.py models/<model>/mindspore_code/modeling_*.py  # 行数接近，mindspore ≥ decoupling 的 85%
+# 必须全部为空
+grep -r "from mindspore import nn$" mindspore_code/  # mint 导入检查
+grep "nn\.(Embedding|LayerNorm|Dropout|Linear)" mindspore_code/ | grep -v "mint\.nn"  # nn 层混用
+grep "mint\.(gelu|relu|silu|softmax)" mindspore_code/  # 激活函数错误用法
+grep "ops\.(matmul|transpose|cat|zeros)" mindspore_code/  # ops 混用
+grep "torch\." mindspore_code/  # torch 残留
+grep "def forward(" mindspore_code/  # forward 未改 construct
 ```
+
+**规则速查**：
+| 项目 | 正确 | 错误 |
+|------|------|------|
+| 导入 | `from mindspore import nn, mint` | `from mindspore import nn` |
+| nn 层 | `mint.nn.Embedding/LayerNorm/Dropout/Linear` | `nn.Embedding/LayerNorm/Dropout/Linear` |
+| 激活函数 | `mint.nn.functional.gelu/relu/softmax` | `mint.gelu/mint.relu/mint.softmax`（不存在） |
+| 张量操作 | `mint.matmul/cat/transpose/zeros` | `ops.matmul/cat/transpose/zeros` |
+| 方法名 | `def construct(` | `def forward(` |
+| torch | `mint.ones/zeros/tensor` | `torch.ones/zeros/tensor` |
+
+**⚠️ 注意**：Dropout 用 `p=` 参数（丢弃概率），LayerNorm 用 `eps=` 参数。
+
+**详细规则、完整校验命令、自检清单**：👉 **请阅读 `/ms-model-conversion` skill**
 
 ---
 
