@@ -64,6 +64,14 @@ class BaseModelOutputWithPooling(ModelOutput):
         self.hidden_states = hidden_states
         self.attentions = attentions
 
+class CLIPModelOutput(ModelOutput):
+    def __init__(self, loss=None, logits_per_image=None, logits_per_text=None, text_embeds=None, image_embeds=None):
+        self.loss = loss
+        self.logits_per_image = logits_per_image
+        self.logits_per_text = logits_per_text
+        self.text_embeds = text_embeds
+        self.image_embeds = image_embeds
+
 class logging:
     @staticmethod
     def get_logger(name):

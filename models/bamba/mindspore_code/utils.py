@@ -121,7 +121,7 @@ class ACT2FN:
 
     @staticmethod
     def silu(x):
-        return mint.silu(x)
+        return ops.silu(x)
 
     @staticmethod
     def gelu_new(x):

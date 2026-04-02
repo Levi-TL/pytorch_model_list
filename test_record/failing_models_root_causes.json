@@ -1,0 +1,74 @@
+[
+  {
+    "model": "bloom",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "ImportError: cannot import name 'BloomAttention' from 'modeling_bloom' (/data/leiwei/modelcode/pytorch_model_list/models/bloom/test_case/../mindspore_code/modeling_bloom.py)"
+  },
+  {
+    "model": "bros",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "ImportError: cannot import name 'logging' from 'utils' (/data/leiwei/modelcode/pytorch_model_list/models/bros/test_case/../mindspore_code/utils.py)"
+  },
+  {
+    "model": "camembert",
+    "marker": "mindspore",
+    "exit_code": 1,
+    "reason": "    RuntimeError: The kernel Arange unregistered."
+  },
+  {
+    "model": "canine",
+    "marker": "mindspore",
+    "exit_code": 1,
+    "reason": "    ValueError: For 'AddExt', input.shape and other.shape need to broadcast. The value of input.shape[7] or other.shape[7] must be 1 or -1 when they are not the same, but got input.shape = [2, 4, 33, 33] and other.shape = [2, 1, 1, 32]"
+  },
+  {
+    "model": "chameleon",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    TypeError: to() received an invalid combination of arguments - got (mindspore._c_expression.typing.Float), but expected one of:"
+  },
+  {
+    "model": "chinese_clip",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    NameError: name 'mint' is not defined"
+  },
+  {
+    "model": "clap",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    NameError: name 'mint' is not defined"
+  },
+  {
+    "model": "clip",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "ImportError: cannot import name 'CLIPModelOutput' from 'utils' (/data/leiwei/modelcode/pytorch_model_list/models/clip/test_case/../mindspore_code/utils.py)"
+  },
+  {
+    "model": "clipseg",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    NameError: name 'mint' is not defined"
+  },
+  {
+    "model": "codegen",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    NameError: name 'mint' is not defined"
+  },
+  {
+    "model": "cohere",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    AttributeError: The 'CohereModel' object has no attribute 'eval'."
+  },
+  {
+    "model": "cohere2",
+    "marker": "pytorch",
+    "exit_code": 1,
+    "reason": "    AttributeError: The 'Cohere2Model' object has no attribute 'eval'."
+  }
+]

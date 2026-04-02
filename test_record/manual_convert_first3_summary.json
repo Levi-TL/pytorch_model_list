@@ -1,0 +1,67 @@
+{
+  "autoformer": {
+    "decoupling_files": [
+      "__init__.py",
+      "configuration_autoformer.py",
+      "modeling_autoformer.py",
+      "utils.py"
+    ],
+    "mindspore_files": [
+      "__init__.py",
+      "configuration_autoformer.py",
+      "modeling_autoformer.py",
+      "utils.py"
+    ],
+    "tests": [
+      "test_autoformer_config.py",
+      "test_autoformer_mindspore_config.py",
+      "test_autoformer_mindspore_modeling.py",
+      "test_autoformer_modeling.py",
+      "test_pytorch_mindspore_consistency.py"
+    ]
+  },
+  "aya_vision": {
+    "decoupling_files": [
+      "__init__.py",
+      "configuration_aya_vision.py",
+      "modeling_aya_vision.py",
+      "processing_aya_vision.py",
+      "utils.py"
+    ],
+    "mindspore_files": [
+      "__init__.py",
+      "configuration_aya_vision.py",
+      "modeling_aya_vision.py",
+      "processing_aya_vision.py",
+      "utils.py"
+    ],
+    "tests": [
+      "test_aya_vision_config.py",
+      "test_aya_vision_mindspore_config.py",
+      "test_aya_vision_mindspore_modeling.py",
+      "test_aya_vision_modeling.py",
+      "test_pytorch_mindspore_consistency.py"
+    ]
+  },
+  "bamba": {
+    "decoupling_files": [
+      "__init__.py",
+      "configuration_bamba.py",
+      "modeling_bamba.py",
+      "utils.py"
+    ],
+    "mindspore_files": [
+      "__init__.py",
+      "configuration_bamba.py",
+      "modeling_bamba.py",
+      "utils.py"
+    ],
+    "tests": [
+      "test_bamba_config.py",
+      "test_bamba_mindspore_config.py",
+      "test_bamba_mindspore_modeling.py",
+      "test_bamba_modeling.py",
+      "test_pytorch_mindspore_consistency.py"
+    ]
+  }
+}

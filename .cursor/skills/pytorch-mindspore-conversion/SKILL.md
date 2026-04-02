@@ -42,6 +42,33 @@ description: Converts PyTorch model code to MindSpore by direct LLM-driven edits
 - 按需增加 stub：transformers 用 `auto_stub.py`（AutoModel 等）；diffusers 可加 `schedulers_stub.py` 等
 - 输出结构随源模型变化，核心是**所有依赖均在 decoupling_code 内实现**
 
+**最低 stub 基线（必须满足）**：
+- `utils.py` 至少包含并可导入：`CONFIG_MAPPING`、`AutoConfig`、`AutoModel`、`PreTrainedConfig`、`PreTrainedModel`、`ModelOutput`。
+- `Unpack` 必须支持泛型写法（`Unpack[T]`），否则会在类定义阶段报 `TypeError: 'type' object is not subscriptable`。
+- 装饰器 stub（如 `use_kernelized_func` / `use_kernel_forward_from_hub`）必须返回“原样透传”的 decorator，不能返回 `None`。
+- 若模型里引用了 `lazy_load_kernel`、`resolve_internal_import`、`is_torchdynamo_compiling`，`utils.py` 必须提供同名 stub。
+
+**解耦强制检查（步骤 1 结束必须全部通过）**：
+```bash
+# A. 外部依赖残留检查（应为空）
+rg "from transformers|import transformers|from diffusers|import diffusers" models/<model>/decoupling_code/
+
+# B. 多级相对导入检查（应为空）
+rg "from \\.\\.|import \\.\\." models/<model>/decoupling_code/
+
+# C. 关键 stub 可导入检查（必须成功）
+python - <<'PY'
+import importlib.util, pathlib, sys
+root = pathlib.Path("models/<model>/decoupling_code").resolve()
+sys.path.insert(0, str(root))
+u = __import__("utils")
+need = ["CONFIG_MAPPING","AutoConfig","AutoModel","Unpack","use_kernelized_func","lazy_load_kernel"]
+missing = [n for n in need if not hasattr(u, n)]
+assert not missing, f"missing symbols: {missing}"
+print("utils stub check ok")
+PY
+```
+
 **校验**：`grep -rE "transformers|diffusers|<your_lib>" decoupling_code/` 和 `grep -r "from \.\.\." decoupling_code/` 均无匹配
 
 **完整说明**：`docs/DECOUPLING_README.md`
@@ -60,6 +87,10 @@ description: Converts PyTorch model code to MindSpore by direct LLM-driven edits
 2. 运行 `pytest models/<model>/test_case -m pytorch -v`
 3. 若失败，调试 `decoupling_code/` 直至通过
 4. **必须通过后**再进入步骤 3 转换
+
+**新增门禁（必须执行）**：
+- 若 `pytest -m pytorch` 失败于 `ImportError` / `TypeError`（类定义期），先修复 `utils.py` stub 和导入改写，不得跳过直接做步骤 3。
+- 只有在 PyTorch 导入测试稳定通过后，才允许复制到 `mindspore_code/` 做映射转换。
 
 **参考**：`models/blip_2/test_case/test_blip_2_config.py`、`test_blip_2_modeling.py`
 

@@ -41,6 +41,10 @@ class PreTrainedModel(nn.Cell):
         super().__init__()
         self.config = config
 
+    def eval(self):
+        self.set_train(False)
+        return self
+
 class ModelOutput:
     def __init__(self, **kwargs):
         for key, value in kwargs.items():

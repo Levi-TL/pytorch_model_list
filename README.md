@@ -1,13 +1,15 @@
-# PyTorch 到 MindSpore 转换系统
+# 差分测试系统
 
-本仓库提供了一套基于 Skills 的自动化系统，能够将 PyTorch 模型转换为 MindSpore 模型，并通过对比测试验证转换正确性。
+本仓库提供了一套基于 Skills 的自动化测试系统，能够将 PyTorch + GPU的原生模型转换为PyTorch + Ascend 以及MindSpore+Ascend模型，并通过对比测试识别PTA(PyTorch+Ascend)和MindSpore的bug。
 
 ## 🎯 核心功能
 
-- **代码解耦 Skill**：从 transformers 库中提取独立的 PyTorch 模型代码
-- **模型转换 Skill**：将 PyTorch 代码自动转换为 MindSpore 代码
+- **代码解耦 Skill**：从 transformers/diffusers 等库中提取独立的 PyTorch 模型代码
+- **转换到PTA Skill**：将 PyTorch 代码自动转换到PyTorch+Ascend上 --待规划
+- **AI框架转换 Skill**：将 PyTorch 代码自动转换为 MindSpore 代码
 - **测试生成 Skill**：自动生成 PyTorch、MindSpore 和一致性对比测试用例
-- **Bug 分析 Skill**：通过对比测试识别 MindSpore bug、已知差异和转换错误
+- **特性使能 Skill**: 对转换后的模型做少量的修改，使能某一个AI框架的特性，验证模型使能前后的执行结果是否符合预期  --待规划
+- **Bug 分析 Skill**：通过对比测试识别Pytorch+Ascend的bug、MindSpore bug、已知差异和转换错误
 - **批量处理**：支持批量转换多个模型
 - **详细报告**：生成完整的测试报告和 bug 分析
 
@@ -49,23 +51,6 @@ pip install pytest pytest-json-report numpy mindspore torch
 python tools/batch_run_tests.py --suite mindspore --report test_report.json
 ```
 
-## 📊 已验证的模型
-
-### 成功转换的模型
-
-| 模型名称 | 类型 | 状态 | PyTorch 测试 | MindSpore 测试 | 一致性测试 |
-|---------|------|------|-------------|---------------|----------|
-| **BLIP-2** | 多模态 | ✅ | ✅ | ✅ | ✅ |
-| **GLM-Image** | 多模态（图像理解） | ✅ | ✅ | ✅ | ✅ |
-| **GLM-OCR** | 多模态（OCR） | ✅ | ✅ | ✅ | ✅ |
-| **LLaVA-NeXT** | 多模态（视觉语言） | ✅ | ✅ | ✅ | ✅ |
-| **LLaVA-NeXT-Video** | 多模态（视频理解） | ✅ | ✅ | ✅ | ✅ |
-| **T5** | NLP（文本转换） | ✅ | ✅ | ✅ | ✅ |
-| **Mamba2** | NLP（状态空间） | ✅ | ✅ | ✅ | ✅ |
-| **Whisper** | 音频（语音识别） | ✅ | ✅ | ✅ | ✅ |
-
-**总计**: 8 个模型，每个模型包含完整的 PyTorch、MindSpore 代码和测试用例
-
 ## 🏗️ Skills 系统架构
 
 本系统通过一系列 Skills 完成模型转换和验证：
@@ -76,33 +61,49 @@ python tools/batch_run_tests.py --suite mindspore --report test_report.json
 └─────────────────────────────────────────────────────────────┘
 
     ┌───────────────────────────────────────────────────────┐
-    │  1. pytorch-mindspore-conversion                        │
+    │  1. pytorch-mindspore-conversion (代码解耦 Skill)       │
     │     功能：解耦 PyTorch 模型代码，移除 transformers 依赖  │
     │     输出：decoupling_code/                              │
     └───────────────────────────────────────────────────────┘
                             │
                             ▼
     ┌───────────────────────────────────────────────────────┐
-    │  2. ms-model-conversion                               │
+    │  2. convert-to-pta (转换到PTA Skill) 【规划中】         │
+    │     功能：将 PyTorch 代码转换为 PyTorch+Ascend (PTA)  │
+    │     输出：pta_code/                                     │
+    └───────────────────────────────────────────────────────┘
+                            │
+                            ▼
+    ┌───────────────────────────────────────────────────────┐
+    │  3. ms-model-conversion (AI框架转换 Skill)             │
     │     功能：将 PyTorch 代码转换为 MindSpore 代码         │
     │     输出：mindspore_code/                               │
     └───────────────────────────────────────────────────────┘
                             │
                             ▼
     ┌───────────────────────────────────────────────────────┐
-    │  3. test-case-generation                              │
+    │  4. feature-enablement (特性使能 Skill) 【规划中】      │
+    │     功能：使能AI框架特性，验证特性启用前后一致性        │
+    │     输出：特性增强后的模型代码                          │
+    └───────────────────────────────────────────────────────┘
+                            │
+                            ▼
+    ┌───────────────────────────────────────────────────────┐
+    │  5. test-case-generation (测试生成 Skill)              │
     │     功能：生成完整的测试用例套件                        │
     │     输出：test_case/                                    │
     │       - test_modeling.py (PyTorch 测试)                 │
+    │       - test_pta_modeling.py (PTA 测试) 【规划中】      │
     │       - test_mindspore_modeling.py (MindSpore 测试)     │
     │       - test_pytorch_mindspore_consistency.py (对比)  │
     └───────────────────────────────────────────────────────┘
                             │
                             ▼
     ┌───────────────────────────────────────────────────────┐
-    │  4. pytorch-mindspore-debugging                       │
+    │  6. pytorch-mindspore-debugging (Bug分析 Skill)        │
     │     功能：运行测试并分析结果，识别问题类型               │
     │     输出：测试报告和问题分类                            │
+    │     识别：PTA Bug、MindSpore Bug、已知差异、转换错误    │
     └───────────────────────────────────────────────────────┘
 ```
 
@@ -110,12 +111,14 @@ python tools/batch_run_tests.py --suite mindspore --report test_report.json
 
 ### 核心 Skills
 
-| Skill | 路径 | 功能描述 |
-|-------|------|----------|
-| **模型解耦** | `.cursor/skills/pytorch-mindspore-conversion/SKILL.md` | 从 transformers 提取独立 PyTorch 代码 |
-| **模型转换** | `.cursor/skills/ms-model-conversion/SKILL.md` | PyTorch → MindSpore 代码转换 |
-| **测试生成** | `.cursor/skills/test-case-generation/SKILL.md` | 自动生成完整测试套件 |
-| **调试分析** | `.cursor/skills/pytorch-mindspore-debugging/SKILL.md` | 运行测试并分析问题 |
+| Skill | 路径 | 功能描述 | 状态 |
+|-------|------|----------|------|
+| **代码解耦** | `.cursor/skills/pytorch-mindspore-conversion/SKILL.md` | 从 transformers/diffusers 提取独立 PyTorch 代码 | ✅ |
+| **转换到PTA** | `.cursor/skills/convert-to-pta/SKILL.md` | PyTorch → PyTorch+Ascend (PTA) 转换 | 🚧 规划中 |
+| **AI框架转换** | `.cursor/skills/ms-model-conversion/SKILL.md` | PyTorch → MindSpore 代码转换 | ✅ |
+| **特性使能** | `.cursor/skills/feature-enablement/SKILL.md` | 使能AI框架特性并验证一致性 | 🚧 规划中 |
+| **测试生成** | `.cursor/skills/test-case-generation/SKILL.md` | 自动生成完整测试套件 | ✅ |
+| **Bug分析** | `.cursor/skills/pytorch-mindspore-debugging/SKILL.md` | 运行测试并分析PTA/MindSpore问题 | ✅ |
 
 ### 辅助 Skills
 
@@ -130,17 +133,21 @@ python tools/batch_run_tests.py --suite mindspore --report test_report.json
 pytorch_model_list/
 ├── .cursor/
 │   └── skills/                     # Skills 定义目录
-│       ├── pytorch-mindspore-conversion/   # 模型解耦 Skill
-│       ├── ms-model-conversion/            # 模型转换 Skill
+│       ├── pytorch-mindspore-conversion/   # 代码解耦 Skill
+│       ├── convert-to-pta/                   # 转换到PTA Skill (规划中)
+│       ├── ms-model-conversion/            # AI框架转换 Skill
+│       ├── feature-enablement/             # 特性使能 Skill (规划中)
 │       ├── test-case-generation/           # 测试生成 Skill
-│       └── pytorch-mindspore-debugging/    # 调试分析 Skill
+│       └── pytorch-mindspore-debugging/    # Bug分析 Skill
 ├── models/                         # 模型目录
 │   └── <model_name>/               # 单个模型目录
-│       ├── decoupling_code/        # 解耦后的 PyTorch 代码
-│       ├── mindspore_code/         # 转换后的 MindSpore 代码
+│       ├── decoupling_code/        # 解耦后的 PyTorch 代码 (GPU)
+│       ├── pta_code/               # 转换后的 PyTorch+Ascend 代码 (规划中)
+│       ├── mindspore_code/         # 转换后的 MindSpore+Ascend 代码
 │       └── test_case/              # 测试用例
-│           ├── test_modeling.py           # PyTorch 测试
-│           ├── test_mindspore_modeling.py # MindSpore 测试
+│           ├── test_modeling.py              # PyTorch (GPU) 测试
+│           ├── test_pta_modeling.py          # PTA 测试 (规划中)
+│           ├── test_mindspore_modeling.py    # MindSpore 测试
 │           └── test_pytorch_mindspore_consistency.py  # 对比测试
 ├── tools/                          # 工具脚本
 │   ├── batch_run_tests.py         # 批量测试运行
@@ -149,7 +156,8 @@ pytorch_model_list/
 │   ├── BUG_JUDGEMENT_TEMPLATE.md  # Bug 判断模板
 │   └── ...
 ├── test_record/                   # 测试记录
-│   └── 2.7.1_0324_test.txt       # MindSpore 2.7.1 测试结果
+│   ├── 2.7.1_0324_test.txt       # MindSpore 2.7.1 测试结果
+│   └── 2.7.1_0324_failure_analysis.md  # 失败分析
 ├── PyTorch_MindSpore_API_MAPPING.md # API 映射规则
 ├── PLAN_AI_DRIVEN.md               # 主设计文档
 └── requirements.txt                # 依赖文件
@@ -157,16 +165,25 @@ pytorch_model_list/
 
 ## 🔍 转换流程（通过 Skills）
 
-### 阶段 1: 模型解耦
+### 阶段 1: 代码解耦
 
 使用 **pytorch-mindspore-conversion Skill**：
 
 1. 分析模型依赖
-2. 从 transformers 提取核心代码
-3. 移除 transformers 依赖
-4. 生成独立的 PyTorch 代码到 `decoupling_code/`
+2. 从 transformers/diffusers 提取核心代码
+3. 移除 transformers/diffusers 依赖
+4. 生成独立的 PyTorch (GPU) 代码到 `decoupling_code/`
 
-### 阶段 2: 模型转换
+### 阶段 2: 转换到PTA 【规划中】
+
+使用 **convert-to-pta Skill**：
+
+1. 应用 PyTorch (GPU) → PyTorch+Ascend (PTA) 适配
+2. 添加 Ascend 设备支持
+3. 修复 PTA 特定问题
+4. 生成 PTA 代码到 `pta_code/`
+
+### 阶段 3: AI框架转换
 
 使用 **ms-model-conversion Skill**：
 
@@ -174,29 +191,41 @@ pytorch_model_list/
 2. 转换层定义（Linear、Conv、LayerNorm 等）
 3. 转换张量操作（transpose、view、softmax 等）
 4. 修复已知差异（Dropout、LayerNorm 参数等）
-5. 生成 MindSpore 代码到 `mindspore_code/`
+5. 生成 MindSpore+Ascend 代码到 `mindspore_code/`
 
-### 阶段 3: 测试生成
+### 阶段 4: 特性使能 【规划中】
+
+使用 **feature-enablement Skill**：
+
+1. 识别可优化的模型特性
+2. 使能AI框架特性（如算子融合、内存优化等）
+3. 验证特性启用前后执行结果一致性
+4. 输出特性增强后的模型代码
+
+### 阶段 5: 测试生成
 
 使用 **test-case-generation Skill**：
 
-1. 生成 PyTorch 测试用例（测试解耦代码）
-2. 生成 MindSpore 测试用例（测试转换代码）
-3. 生成一致性对比测试（数值对比）
-4. 输出到 `test_case/`
+1. 生成 PyTorch (GPU) 测试用例
+2. 生成 PTA 测试用例（规划中）
+3. 生成 MindSpore 测试用例
+4. 生成一致性对比测试（GPU vs Ascend 数值对比）
+5. 输出到 `test_case/`
 
-### 阶段 4: 调试分析
+### 阶段 6: Bug分析
 
 使用 **pytorch-mindspore-debugging Skill**：
 
-1. 运行 PyTorch 测试，验证解耦代码正确性
-2. 运行 MindSpore 测试，验证转换代码可运行
-3. 运行一致性测试，对比数值输出
-4. 分析问题并分类：
-   - MindSpore Bug
-   - 已知差异（预期行为不同）
-   - 转换错误（需要修复）
-5. 生成问题报告
+1. 运行 PyTorch (GPU) 测试，验证解耦代码正确性
+2. 运行 PTA 测试，验证 PTA 代码可运行（规划中）
+3. 运行 MindSpore 测试，验证转换代码可运行
+4. 运行一致性测试，对比数值输出
+5. 分析问题并分类：
+   - **PTA Bug**：PyTorch+Ascend 框架问题
+   - **MindSpore Bug**：MindSpore 框架问题
+   - **已知差异**：预期行为不同（如算子精度差异）
+   - **转换错误**：代码转换问题（需要修复）
+6. 生成问题报告
 
 ## 📖 详细文档
 
@@ -209,13 +238,15 @@ pytorch_model_list/
 
 ## 🎯 系统特性
 
-| 特性 | 说明 |
-|------|------|
-| ✅ **Skill 驱动** | 通过标准化 Skills 完成转换流程 |
-| ✅ **完整测试** | 每个模型包含 PyTorch、MindSpore、一致性三套测试 |
-| ✅ **问题识别** | 自动分类 MindSpore Bug、已知差异、转换错误 |
-| ✅ **批量处理** | 支持批量运行多个模型的测试 |
-| ✅ **详细报告** | 生成结构化的测试报告和问题分析 |
+| 特性 | 说明 | 状态 |
+|------|------|------|
+| ✅ **Skill 驱动** | 通过标准化 Skills 完成转换流程 | ✅ |
+| ✅ **多框架支持** | 支持 PyTorch (GPU)、PyTorch+Ascend (PTA)、MindSpore+Ascend | 🚧 PTA规划中 |
+| ✅ **完整测试** | 每个模型包含 PyTorch、PTA、MindSpore、一致性测试 | 🚧 PTA测试中 |
+| ✅ **问题识别** | 自动分类 PTA Bug、MindSpore Bug、已知差异、转换错误 | ✅ |
+| ✅ **特性使能** | 支持AI框架特性验证 | 🚧 规划中 |
+| ✅ **批量处理** | 支持批量运行多个模型的测试 | ✅ |
+| ✅ **详细报告** | 生成结构化的测试报告和问题分析 | ✅ |
 
 ## 🛠️ 原有功能（模型解耦）
 
@@ -250,23 +281,32 @@ pytorch_model_list/
 
 ### 模型转换流程示例
 
-以 BLIP-2 模型为例，完整的转换流程：
+以 BLIP-2 模型为例，完整的转换流程（含规划中功能）：
 
 ```
 models/blip_2/
-├── decoupling_code/           # 阶段 1: 解耦 Skill 输出
-│   ├── modeling_blip_2.py    # 独立 PyTorch 代码
+├── decoupling_code/              # 阶段 1: 代码解耦 Skill 输出
+│   ├── modeling_blip_2.py       # 独立 PyTorch (GPU) 代码
 │   └── configuration_blip_2.py
 │
-├── mindspore_code/            # 阶段 2: 转换 Skill 输出
-│   ├── modeling_blip_2.py    # MindSpore 代码
+├── pta_code/                     # 阶段 2: 转换到PTA Skill 输出 (规划中)
+│   ├── modeling_blip_2.py       # PyTorch+Ascend (PTA) 代码
 │   └── configuration_blip_2.py
 │
-└── test_case/                 # 阶段 3: 测试生成 Skill 输出
-    ├── test_modeling.py              # PyTorch 测试
-    ├── test_mindspore_modeling.py    # MindSpore 测试
-    └── test_pytorch_mindspore_consistency.py  # 对比测试
+├── mindspore_code/               # 阶段 3: AI框架转换 Skill 输出
+│   ├── modeling_blip_2.py       # MindSpore+Ascend 代码
+│   └── configuration_blip_2.py
+│
+└── test_case/                    # 阶段 4: 测试生成 Skill 输出
+    ├── test_modeling.py                 # PyTorch (GPU) 测试
+    ├── test_pta_modeling.py             # PTA 测试 (规划中)
+    ├── test_mindspore_modeling.py       # MindSpore 测试
+    └── test_pytorch_mindspore_consistency.py  # GPU vs Ascend 对比测试
 ```
+
+**当前状态**：
+- ✅ 代码解耦、AI框架转换、测试生成、Bug分析：已实现
+- 🚧 转换到PTA、特性使能：规划中
 
 ### 运行测试
 
@@ -282,14 +322,19 @@ python tools/batch_run_tests.py --suite mindspore --report report.json
 ### 模型使用示例
 
 ```python
-# BLIP-2 PyTorch 示例
+# BLIP-2 PyTorch (GPU) 示例
 from models.blip_2.decoupling_code.modeling_blip_2 import Blip2ForConditionalGeneration
 from models.blip_2.decoupling_code.configuration_blip_2 import Blip2Config
 
 config = Blip2Config()
 model = Blip2ForConditionalGeneration(config)
 
-# BLIP-2 MindSpore 示例
+# BLIP-2 PyTorch+Ascend (PTA) 示例 - 规划中
+# from models.blip_2.pta_code.modeling_blip_2 import Blip2ForConditionalGeneration
+# model = Blip2ForConditionalGeneration(config)
+# model.to('ascend')  # 使用 Ascend NPU
+
+# BLIP-2 MindSpore+Ascend 示例
 from models.blip_2.mindspore_code.modeling_blip_2 import Blip2ForConditionalGeneration
 import mindspore
 
@@ -303,18 +348,27 @@ model = Blip2ForConditionalGeneration(config)
 1. **准备阶段**
    - 确定要转换的模型
    - 收集模型配置信息
+   - 确认目标框架（PTA / MindSpore / 两者）
 
 2. **执行 Skills**
-   - 按顺序执行 4 个核心 Skills
+   - 按顺序执行核心 Skills（根据目标选择）
+   - 代码解耦 Skill（必须）
+   - 转换到PTA Skill（如需要PTA支持）
+   - AI框架转换 Skill（如需要MindSpore支持）
+   - 特性使能 Skill（如需要特性验证）
+   - 测试生成 Skill（必须）
    - 每个 Skill 生成相应的代码/测试
 
 3. **验证阶段**
-   - 运行生成的测试用例
+   - 运行 GPU (PyTorch) 测试，建立基准
+   - 运行 PTA 测试，验证 Ascend 兼容性（规划中）
+   - 运行 MindSpore 测试，验证转换正确性
+   - 运行一致性测试，对比数值差异
    - 分析问题并修复
 
 4. **完成**
    - 所有测试通过
-   - 生成最终报告
+   - 生成最终报告（包含 PTA 和 MindSpore 结果）
 
 ### 手动模型解耦步骤（原有功能）
 
@@ -365,10 +419,20 @@ model = Blip2ForConditionalGeneration(config)
 **Q1: 如何使用 Skills 进行模型转换？**
 
 按照以下顺序使用 Skills：
+
+**基础流程（当前可用）**：
 1. 阅读 `.cursor/skills/pytorch-mindspore-conversion/SKILL.md` 完成解耦
-2. 阅读 `.cursor/skills/ms-model-conversion/SKILL.md` 完成转换
+2. 阅读 `.cursor/skills/ms-model-conversion/SKILL.md` 完成 MindSpore 转换
 3. 阅读 `.cursor/skills/test-case-generation/SKILL.md` 生成测试
 4. 阅读 `.cursor/skills/pytorch-mindspore-debugging/SKILL.md` 运行分析
+
+**完整流程（含规划中）**：
+1. 代码解耦 Skill → 生成 `decoupling_code/` (PyTorch GPU)
+2. 转换到PTA Skill → 生成 `pta_code/` (PyTorch+Ascend) 【规划中】
+3. AI框架转换 Skill → 生成 `mindspore_code/` (MindSpore+Ascend)
+4. 特性使能 Skill → 使能AI框架特性 【规划中】
+5. 测试生成 Skill → 生成完整测试套件
+6. Bug分析 Skill → 识别 PTA/MindSpore 问题
 
 **Q2: 转换失败怎么办？**
 
@@ -379,26 +443,31 @@ model = Blip2ForConditionalGeneration(config)
 **Q3: 如何查看测试结果？**
 
 ```bash
-# 查看批量测试报告
+# 查看批量测试报告 (MindSpore)
 cat test_record/2.7.1_0324_test.txt
-
-# 查看详细失败分析
 cat test_record/2.7.1_0324_failure_analysis.md
+
+# 查看批量测试报告 (PTA) - 规划中
+# cat test_record/pta_2.7.1_test.txt
 
 # 运行批量测试并生成报告
 python tools/batch_run_tests.py --suite mindspore --report report.json
+# python tools/batch_run_tests.py --suite pta --report pta_report.json  # 规划中
 ```
 
 **Q4: 如何运行生成的测试用例？**
 
 ```bash
-# 运行 PyTorch 测试
+# 运行 PyTorch (GPU) 测试
 pytest models/<model_name>/test_case/test_modeling.py -v
 
-# 运行 MindSpore 测试
+# 运行 PTA (PyTorch+Ascend) 测试 - 规划中
+# pytest models/<model_name>/test_case/test_pta_modeling.py -v
+
+# 运行 MindSpore (Ascend) 测试
 pytest models/<model_name>/test_case/test_mindspore_modeling.py -v
 
-# 运行一致性对比测试
+# 运行一致性对比测试 (GPU vs Ascend)
 pytest models/<model_name>/test_case/test_pytorch_mindspore_consistency.py -v
 ```
 
@@ -426,10 +495,16 @@ pytest models/<model_name>/test_case/test_pytorch_mindspore_consistency.py -v
 
 基于已验证的 8 个模型：
 
-- **转换成功率**: 100% (8/8)
+### 当前状态
+- **MindSpore 转换成功率**: 100% (8/8)
 - **平均转换时间**: 60 秒/模型
-- **每个模型测试文件**: 3 个（PyTorch、MindSpore、一致性对比）
+- **每个模型测试文件**: 3 个（PyTorch GPU、MindSpore Ascend、对比测试）
 - **系统稳定性**: 无崩溃或错误
+
+### 规划中
+- **PTA 转换成功率**: 待验证
+- **PTA 测试文件**: 1 个（PyTorch+Ascend）
+- **特性使能验证**: 待开发
 
 ## 🤝 贡献指南
 
@@ -445,12 +520,17 @@ pytest models/<model_name>/test_case/test_pytorch_mindspore_consistency.py -v
 
 ### 贡献方向
 
-- 改进现有 Skills
-- 添加新的 Skills（如性能优化、文档生成）
-- 改进 API 映射规则
+**高优先级**：
+- 🚧 实现 **convert-to-pta Skill**（转换到PyTorch+Ascend）
+- 🚧 实现 **feature-enablement Skill**（特性使能验证）
+- 改进现有 Skills（解耦、转换、测试生成、Bug分析）
+
+**持续改进**：
+- 改进 API 映射规则（PyTorch ↔ MindSpore ↔ PTA）
 - 优化测试用例生成
 - 添加更多模型支持
-- 改进问题分类逻辑
+- 改进问题分类逻辑（区分 PTA/MindSpore Bug）
+- 添加性能优化 Skills
 
 ## 📝 更新日志
 
@@ -493,4 +573,4 @@ pytest models/<model_name>/test_case/test_pytorch_mindspore_consistency.py -v
 
 **注意**：本仓库中的代码主要用于学习和研究目的。在生产环境中使用前，请确保您理解系统的功能和限制，并遵循相关的许可证要求。
 
-**核心目标**：通过标准化的 Skills 流程，帮助完成 PyTorch 到 MindSpore 的模型转换，并识别 MindSpore 框架的问题，推动框架的持续改进。
+**核心目标**：通过标准化的 Skills 流程，帮助完成 PyTorch (GPU) 到 PyTorch+Ascend (PTA) 以及 MindSpore+Ascend 的模型转换，并通过差分测试识别 PTA 和 MindSpore 框架的问题，推动 AI 框架的持续改进。

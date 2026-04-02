@@ -5,7 +5,7 @@ import mindspore
 import mindspore.nn as nn
 import mindspore.ops as ops
 import mindspore.numpy as mnp
-from mindspore import Tensor, Parameter
+from mindspore import Tensor, Parameter, mint
 
 from utils import (
     PreTrainedModel, PreTrainedConfig,

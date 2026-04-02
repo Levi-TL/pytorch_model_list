@@ -1,6 +1,6 @@
 """CANINE model configuration for MindSpore."""
 
-from .utils import PreTrainedConfig
+from utils import PreTrainedConfig
 
 
 class CanineConfig(PreTrainedConfig):
